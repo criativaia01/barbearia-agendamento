@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matheus Barbeiro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE  occasion — a casa de bairro com cara de pub britânico e garagem de moto
+   IDEA   o próprio salão: piso xadrez, espelhos com neon amarelo, fita de retratos P&B na parede, Union Jack no teto
+   PICTURE foto do salão em faixa larga no topo; trabalhos numa fita de filme com moldura neon
+   COLOUR preto de garagem, osso; neon amarelo para escolhas, vermelho Union Jack para a ação, laranja do balcão listrado
+   TYPE   Alfa Slab One (letreiro) + Archivo
+   LAYOUT laptop: título e informações à esquerda sobre a foto, agendamento à direita já no 1º ecrã; celular: título, foto, agendamento */
+:root{color-scheme:dark;--bg:#0f0e0d;--bg2:#181614;--line:#2e2a26;--ink:#f2ece1;--mute:#b3aa9c;--neon:#ffd60a;--red:#d0182f;--navy:#13235b;--orange:#e0601f;--tile1:#b9b2a4;--tile2:#55524d}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;line-height:1.05;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(30px,4vw,44px)}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+.checker{height:28px;background:conic-gradient(var(--tile1) 25%,var(--tile2) 0 50%,var(--tile1) 0 75%,var(--tile2) 0) 0 0/56px 56px;opacity:.85}
+.stripes{background:repeating-linear-gradient(90deg,var(--orange) 0 14px,#111 14px 28px)}
+
+/* topo */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px max(5vw,16px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:"Alfa Slab One",serif;font-size:19px}
+.logo svg{width:34px;height:34px;flex:none}
+.nav{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.nav a{text-decoration:none;color:var(--mute);font-weight:500}
+.nav a:hover{color:var(--ink)}
+.nav .cta{color:#111;background:var(--neon);padding:8px 16px;border-radius:4px;font-weight:800}
+@media(max-width:640px){.nav a:not(.cta){display:none}}
+
+/* hero */
+.hero{position:relative;isolation:isolate;background:#000}
+.hero-img{position:absolute;inset:0;z-index:-1;overflow:hidden}
+.hero-img img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;opacity:.5}
+.hero-img::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0f0e0d 0%,rgba(15,14,13,.75) 38%,rgba(15,14,13,.2) 70%),linear-gradient(0deg,#0f0e0d 0%,transparent 30%)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:clamp(24px,4vw,64px);align-items:start}
+.hero-copy{padding-top:clamp(8px,4vw,56px)}
+.hero h1{font-size:clamp(48px,6vw,88px)}
+.hero p.lead{font-size:18px;max-width:34ch;color:var(--ink);margin:18px 0 26px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:14px 28px;max-width:520px;margin:0;padding:0;list-style:none}
+.facts b{display:block;font-size:13px;color:var(--neon);font-weight:700}
+.facts span{color:var(--ink)}
+.who{display:flex;align-items:center;gap:clamp(14px,2vw,22px)}
+.who img{width:clamp(76px,8vw,112px);aspect-ratio:1;border-radius:50%;object-fit:cover;border:3px solid var(--neon);box-shadow:0 0 22px color-mix(in srgb,var(--neon) 40%,transparent);flex:none}
+.role{display:block;font-family:Archivo,sans-serif;font-size:16px;font-weight:700;color:var(--neon);letter-spacing:0;margin-top:8px}
+.days .wed label{border-style:dashed}
+@media(max-width:900px){.hero-grid{grid-template-columns:minmax(0,1fr)}.hero-img{position:relative;height:300px;inset:auto}.hero-img img{opacity:.85}.hero-img::after{background:linear-gradient(0deg,#0f0e0d 0%,transparent 45%)}.hero{display:flex;flex-direction:column}.hero .band{padding-top:0}.hero-copy{order:-1;padding-top:28px}}
+
+/* agendamento */
+.book{background:var(--bg2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.book .stripes{height:8px}
+.book form{padding:22px clamp(16px,3vw,28px) 24px}
+.book h2{font-size:28px}
+.step{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
+.step:first-of-type{border:0;margin-top:12px;padding-top:0}
+.step h3{font-family:Archivo,sans-serif;font-weight:800;font-size:16px;letter-spacing:0;margin-bottom:10px;display:flex;justify-content:space-between;gap:10px}
+.step h3 small{font-weight:500;color:var(--mute);font-size:14px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5em,1fr));gap:8px}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opt label{display:flex;flex-direction:column;gap:2px;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer;transition:border-color .15s,background .15s}
+.opt label b{font-weight:700;font-size:15px}
+.opt label span{font-size:13px;color:var(--mute);white-space:nowrap}
+.opt input:hover+label{border-color:#6b6256}
+.opt input:checked+label{border-color:var(--neon);box-shadow:inset 0 0 0 1px var(--neon);background:color-mix(in srgb,var(--neon) 8%,var(--bg))}
+.opt input:focus-visible+label{outline:2px solid var(--neon);outline-offset:2px}
+.opt input:disabled+label{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.days .opt{flex:none}
+.days label{width:62px;align-items:center;text-align:center;padding:8px 4px}
+.days label b{font-size:20px;font-family:"Alfa Slab One",serif;font-weight:400}
+.days label span{font-size:13px}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px}
+.slots label{align-items:center;justify-content:center;font-variant-numeric:tabular-nums;font-weight:700;padding:8px 4px}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+.off{border:1px dashed #6b6256;border-radius:6px;padding:12px 14px;font-size:15px}
+.off b{color:var(--neon)}
+.off a{display:inline-block;margin-top:8px;font-weight:700;color:var(--neon)}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fields label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+.fields input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 12px;min-height:44px}
+.fields input:focus{outline:2px solid var(--neon);outline-offset:1px;border-color:transparent}
+@media(max-width:480px){.fields{grid-template-columns:minmax(0,1fr)}}
+.summary{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.summary p{margin:0;font-size:15px;color:var(--mute)}
+.summary p b{color:var(--ink)}
+.btn{font:inherit;font-weight:800;font-size:16px;border:0;border-radius:6px;padding:12px 22px;min-height:48px;background:var(--red);color:#fff;cursor:pointer}
+.btn:hover{background:#e8213a}
+.btn:disabled{background:#3a3430;color:#8a8076;cursor:not-allowed}
+.btn:focus-visible{outline:2px solid var(--neon);outline-offset:2px}
+.err{color:#ff8a8a;font-size:14px;margin:8px 0 0;min-height:1em}
+@media(max-width:600px){.summary{position:sticky;bottom:0;background:var(--bg2);margin-inline:-16px;padding:12px 16px;box-shadow:0 -8px 16px #0009}.summary .btn{flex:1}}
+.done{padding:28px;text-align:left}
+.done h2{color:var(--neon)}
+
+/* trabalhos */
+.film{background:#0a0a0a;border-block:1px solid #222}
+.film-head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.film-head p{margin:0;color:var(--mute);max-width:46ch}
+.reel{position:relative;padding:22px 0;background:#000}
+.reel::before,.reel::after{content:"";position:absolute;left:0;right:0;height:12px;background:radial-gradient(circle at 9px 6px,#3a3a3a 3px,transparent 3.5px) 0 0/22px 12px}
+.reel::before{top:5px}.reel::after{bottom:5px}
+.shots{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(200px,23vw,280px);gap:12px;overflow-x:auto;padding:0 12px;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.shots figure{margin:0;scroll-snap-align:start;position:relative}
+.shots img{width:100%;aspect-ratio:3/4;object-fit:cover;border:3px solid var(--neon);box-shadow:0 0 18px color-mix(in srgb,var(--neon) 35%,transparent);filter:saturate(1.05)}
+.shots figcaption{position:absolute;left:10px;bottom:10px;background:#000c;padding:4px 10px;font-weight:700;font-size:14px;border-radius:3px}
+
+/* espaço */
+.space-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.space-grid img{border-radius:8px;width:100%;aspect-ratio:4/5;object-fit:cover}
+.space-grid p{color:var(--mute);max-width:52ch}
+.perks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;list-style:none;padding:0;margin:22px 0 0}
+.perks li{border-left:3px solid var(--orange);padding-left:12px}
+.perks b{display:block}
+.perks span{color:var(--mute);font-size:15px}
+@media(max-width:800px){.space-grid{grid-template-columns:minmax(0,1fr)}.space-grid img{aspect-ratio:4/3}}
+
+/* horários */
+.hours-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.hours{width:100%;border-collapse:collapse;font-size:16px}
+.hours td{padding:10px 0;border-bottom:1px solid var(--line)}
+.hours td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hours tr.today td{color:var(--neon);font-weight:700}
+.hours small{color:var(--mute);display:block;font-size:13px;font-weight:400}
+.visit p{color:var(--mute)}
+@media(max-width:800px){.hours-grid{grid-template-columns:minmax(0,1fr)}}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.sample{font-size:13px;color:#8a8076}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="logo" href="#">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#111" stroke="#ffd60a" stroke-width="2"/><g stroke="#f2ece1" stroke-width="2.4" stroke-linecap="round"><path d="M12 11l16 18M28 11L12 29"/></g><circle cx="12" cy="29" r="3" fill="none" stroke="#f2ece1" stroke-width="2"/><circle cx="28" cy="29" r="3" fill="none" stroke="#f2ece1" stroke-width="2"/></svg>
+    Matheus
+  </a>
+  <nav class="nav">
+    <a href="#trabalhos">Trabalhos</a>
+    <a href="#sobre">Sobre</a>
+    <a href="#horarios">Horários</a>
+    <a class="cta" href="#agendar">Agendar</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="hero-img"><img src="assets/salao.jpg" alt="Salão da Tradição Barbershop: piso xadrez, bandeira britânica no teto, mesa de sinuca, cabine telefônica vermelha e uma moto preta em primeiro plano"></div>
+  <div class="band">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <div class="who"><img src="assets/matheus-rosto.jpg" alt="Matheus, de boné preto e camisa da Tradição Barbershop"><h1>Matheus<span class="role">Barbeiro na Tradição Barbershop</span></h1></div>
+        <p class="lead">Corte, barba, freestyle, pigmentação, sobrancelha, platinado e luzes. Escolha o horário aqui e chegue só para sentar na cadeira.</p>
+        <ul class="facts">
+          <li><b>Atendimento</b><span id="openNow">Seg a sáb</span></li>
+          <li><b>Quarta é folga</b><span>Mas às vezes atende: peça um encaixe</span></li>
+        </ul>
+      </div>
+
+      <div class="book" id="agendar">
+        <div class="stripes"></div>
+        <form id="form" novalidate>
+          <h2>Agendar horário</h2>
+
+          <div class="step">
+            <h3>Serviços <small id="svcInfo">marque um ou mais</small></h3>
+            <div class="opts" id="services"></div>
+          </div>
+
+          <div class="step">
+            <h3>Dia <small id="monthLbl"></small></h3>
+            <div class="days" id="days"></div>
+          </div>
+
+          <div class="step">
+            <h3>Horário <small id="slotInfo"></small></h3>
+            <div id="slots"></div>
+          </div>
+
+          <div class="step">
+            <h3>Seus dados</h3>
+            <div class="fields">
+              <div><label for="nome">Nome</label><input id="nome" autocomplete="name" placeholder="Como te chamamos"></div>
+              <div><label for="fone">WhatsApp</label><input id="fone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(62) 99999-0000"></div>
+            </div>
+          </div>
+
+          <div class="summary">
+            <p id="sum">Escolha serviço, dia e horário</p>
+            <button class="btn" id="go" type="submit" disabled>Confirmar no WhatsApp</button>
+          </div>
+          <p class="err" id="err" role="alert"></p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="checker" aria-hidden="true"></div>
+
+<section class="film" id="trabalhos">
+  <div class="band" style="padding-bottom:24px">
+    <div class="wrap film-head">
+      <h2>Saiu da cadeira</h2>
+      <p>Degradê, platinado, luzes, freestyle e barba na toalha quente. Arraste para ver mais.</p>
+    </div>
+  </div>
+  <div class="reel"><div class="shots" id="shots"></div></div>
+  <div style="height:clamp(36px,5vw,72px)"></div>
+</section>
+
+<section class="band" id="sobre">
+  <div class="wrap space-grid">
+    <img src="assets/barbeiro.jpg" alt="Matheus encostado no banco de madeira em frente à Tradição Barbershop, ao lado do poste de barbeiro" loading="lazy" style="object-position:50% 25%">
+    <div>
+      <h2>Quem vai te atender</h2>
+      <p>O Matheus atende na Tradição Barbershop, a casa do piso xadrez, da bandeira britânica no teto e da moto na entrada. Degradê, desenho na máquina, barba na toalha quente e sobrancelha: o que está na galeria saiu da cadeira dele.</p>
+      <p>Não tem horário fixo de almoço: a agenda corre das 9h às 20h (domingo até 13h) e ele encaixa a pausa quando dá.</p>
+      <ul class="perks">
+        <li><b>Mesa de sinuca</b><span>Para a espera passar rápido</span></li>
+        <li><b>Lounge chesterfield</b><span>Sofás de couro e TV</span></li>
+        <li><b>Toalha quente</b><span>Na barba, do jeito clássico</span></li>
+        <li><b>Freestyle</b><span>Desenho na lateral do corte</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="checker" aria-hidden="true"></div>
+
+<section class="band" id="horarios">
+  <div class="wrap hours-grid">
+    <div>
+      <h2 style="margin-bottom:18px">Horários</h2>
+      <table class="hours"><tbody id="hours"></tbody></table>
+    </div>
+    <div class="visit">
+      <h2 style="margin-bottom:18px">Onde atende</h2>
+      <p><b style="color:var(--ink)">Tradição Barbershop</b><br><span id="addr"></span><br><a id="mapa" target="_blank" rel="noopener" style="color:var(--neon);font-weight:700">Abrir no mapa →</a></p>
+      <p>Chegue 5 minutos antes. Se for atrasar mais de 15, avise o Matheus pelo WhatsApp para remarcar.</p>
+      <a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" id="waLink" href="#">Falar com o Matheus</a>
+    </div>
+  </div>
+</section>
+
+<footer class="band" style="padding-block:24px">
+  <div class="wrap">
+    <span>Matheus · barbeiro na Tradição Barbershop</span>
+    <span class="sample">A duração de cada serviço varia; o horário reservado é uma estimativa.</span>
+    <span class="sample" id="modo"></span>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script>
+{
+/* ===== CONFIGURAÇÃO ===== (dados reais vêm do Supabase; estes valores valem no modo demonstração) */
+const CFG = window.AGENDA_CONFIG || {};
+let sb = CFG.supabaseUrl && CFG.supabaseAnonKey && window.supabase ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey) : null;
+const WHATS = CFG.whatsapp || '556293544454';
+const ENDERECO = CFG.endereco || '';
+let PASSO = 30, DIAS_ANT = 21, FOLGA = [3];
+// minutos desde 00:00 por dia da semana (0 = domingo)
+let HORARIO = {0:[540,780],1:[540,1200],2:[540,1200],3:[540,1200],4:[540,1200],5:[540,1200],6:[540,1200]};
+// preco null = a combinar; min = tempo reservado na agenda (o real varia)
+let SERVICOS = [
+  {id:'corte',nome:'Corte',min:30,preco:30},{id:'barba',nome:'Barba',min:30,preco:30},{id:'pigment',nome:'Pigmentação',min:30,preco:30},
+  {id:'freestyle',nome:'Freestyle',min:15,preco:15},{id:'sobr',nome:'Sobrancelha',min:15,preco:10},
+  {id:'platinado',nome:'Platinado',min:120,preco:null},{id:'luzes',nome:'Luzes',min:90,preco:null}
+];
+let OCUP = new Map();   // 'aaaa-mm-dd' -> [[inicio,fim],...]
+let EXTRAS = new Map(); // dia de folga aberto -> [inicio,fim]
+const TRABALHOS = [
+  ['corte-fade.jpg','Mid fade'],['corte-platinado.jpg','Platinado'],['corte-freestyle.jpg','Freestyle'],
+  ['barba-toalha.jpg','Barba na toalha quente'],['corte-luzes.jpg','Luzes no cacheado'],['corte-taper.jpg','Taper'],
+  ['sobrancelha.jpg','Sobrancelha'],['barba-contorno.jpg','Contorno de barba']
+];
+
+/* ===== util ===== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DIAS = ['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+const DIAS_C = ['dom','seg','ter','qua','qui','sex','sáb'];
+const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const toHH = m => String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const brl = v => 'R$ '+Number(v).toFixed(0);
+const ymd = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const wa = txt => 'https://wa.me/'+WHATS+'?text='+encodeURIComponent(txt);
+const dm = d => d.getDate()+'/'+(d.getMonth()+1);
+
+const state = {svcs:[],day:null,time:null};
+const pedido = () => {const min=state.svcs.reduce((a,s)=>a+s.min,0),soma=state.svcs.reduce((a,s)=>a+(s.preco||0),0),comb=state.svcs.some(s=>s.preco==null);return {nome:state.svcs.map(s=>s.nome).join(' + '),valor:comb?(soma?brl(soma)+' + a combinar':'a combinar'):brl(soma),min,bloco:Math.ceil(min/PASSO)*PASSO}};
+const folgaDe = d => FOLGA.includes(d.getDay()) && !EXTRAS.has(ymd(d));
+const horarioDe = d => EXTRAS.get(ymd(d)) || (folgaDe(d) ? null : HORARIO[d.getDay()] || null);
+
+const hoje=new Date();hoje.setHours(0,0,0,0);
+let dias=[];
+
+/* ===== carregar agenda ===== */
+async function carregar(){
+  const fim=new Date(hoje);fim.setDate(hoje.getDate()+DIAS_ANT);
+  if(!sb){ demo(); return; }
+  const {data,error}=await sb.rpc('agenda_publica',{p_de:ymd(hoje),p_ate:ymd(fim)});
+  if(error) throw error;
+  const c=data.config;
+  PASSO=c.passo; DIAS_ANT=c.dias; FOLGA=c.folga;
+  HORARIO={}; for(const k in c.horario) HORARIO[k]=c.horario[k];
+  SERVICOS=data.servicos.map(s=>({id:s.id,nome:s.nome,min:s.min,preco:s.preco==null?null:Number(s.preco)}));
+  OCUP=new Map(); for(const o of data.ocupados){ if(!OCUP.has(o.dia))OCUP.set(o.dia,[]); OCUP.get(o.dia).push([o.inicio,o.fim]); }
+  EXTRAS=new Map(data.extras.map(e=>[e.dia,[e.inicio,e.fim]]));
+}
+/* modo demonstração: ocupação inventada, determinística por dia */
+function demo(){
+  OCUP=new Map();
+  for(let i=0;i<=DIAS_ANT;i++){
+    const d=new Date(hoje);d.setDate(hoje.getDate()+i);const h=HORARIO[d.getDay()];if(!h)continue;
+    let s=0;for(const c of ymd(d))s=(s*31+c.charCodeAt(0))%2147483647;
+    const rnd=()=>(s=s*16807%2147483647)/2147483647,lista=[];
+    for(let m=h[0];m<h[1];m+=PASSO) if(rnd()<.35) lista.push([m,m+PASSO]);
+    OCUP.set(ymd(d),lista);
+  }
+}
+
+/* ===== serviços ===== */
+function renderServicos(){
+  $('#services').innerHTML = SERVICOS.map(s=>`<div class="opt"><input type="checkbox" name="svc" id="svc-${esc(s.id)}" value="${esc(s.id)}"><label for="svc-${esc(s.id)}"><b>${esc(s.nome)}</b><span>${s.preco==null?'a combinar':brl(s.preco)}</span></label></div>`).join('');
+}
+$('#services').addEventListener('change',()=>{const on=[...document.querySelectorAll('#services input:checked')].map(i=>i.value);state.svcs=SERVICOS.filter(s=>on.includes(s.id));state.time=null;renderSlots();update()});
+
+/* ===== dias ===== */
+function renderDias(){
+  dias=[];for(let i=0;i<=DIAS_ANT;i++){const d=new Date(hoje);d.setDate(hoje.getDate()+i);dias.push(d)}
+  $('#days').innerHTML = dias.map((d,i)=>{const folga=folgaDe(d),fechado=!folga&&!horarioDe(d);return `<div class="opt${folga?' wed':''}"><input type="radio" name="day" id="d-${i}" value="${i}" ${fechado?'disabled':''}><label for="d-${i}" title="${fechado?'Fechado':folga?'Folga, encaixe sob consulta':''}"><span>${i===0?'hoje':DIAS_C[d.getDay()]}</span><b>${d.getDate()}</b><span>${folga?'folga':MESES[d.getMonth()].slice(0,3)}</span></label></div>`}).join('');
+}
+$('#days').addEventListener('change',e=>{escolherDia(+e.target.value)});
+function escolherDia(i){
+  state.day=dias[i];state.time=null;
+  $('#monthLbl').textContent=DIAS[state.day.getDay()]+', '+state.day.getDate()+' de '+MESES[state.day.getMonth()];
+  renderSlots();update();
+}
+
+/* ===== horários ===== */
+function renderSlots(){
+  const box=$('#slots'),info=$('#slotInfo');
+  if(!state.day){box.innerHTML='<p class="note">Escolha um dia acima.</p>';info.textContent='';return}
+  const d=state.day,wd=d.getDay();
+  if(folgaDe(d)){
+    info.textContent='';
+    const msg=`Olá, Matheus! Consegue me encaixar na ${DIAS[wd]}, ${dm(d)}${state.svcs.length?' para '+pedido().nome:''}?`;
+    box.innerHTML=`<div class="off"><b>Quarta é folga do Matheus.</b> Às vezes ele atende mesmo assim, então dá para pedir um encaixe direto com ele.<br><a href="${wa(msg)}" target="_blank" rel="noopener">Pedir encaixe na quarta →</a></div>`;
+    return;
+  }
+  const h=horarioDe(d),need=state.svcs.length?pedido().bloco:PASSO,busy=OCUP.get(ymd(d))||[];
+  const agora=new Date(),ehHoje=ymd(d)===ymd(agora),agoraMin=agora.getHours()*60+agora.getMinutes()+20;
+  let livres=0;const html=[];
+  for(let m=h[0];m+need<=h[1];m+=PASSO){
+    const ok=!(ehHoje&&m<agoraMin)&&!busy.some(([a,b])=>a<m+need&&b>m);
+    if(ok)livres++;
+    html.push(`<div class="opt"><input type="radio" name="time" id="t-${m}" value="${m}" ${ok?'':'disabled'} ${state.time===m?'checked':''}><label for="t-${m}">${toHH(m)}</label></div>`);
+  }
+  info.textContent=livres?livres+' livres':'';
+  box.innerHTML=livres?`<div class="opts slots">${html.join('')}</div>`:'<p class="note">Sem horários livres neste dia. Tente outro dia.</p>';
+}
+$('#slots').addEventListener('change',e=>{state.time=+e.target.value;update()});
+
+/* ===== resumo e envio ===== */
+function update(){
+  const s=state,p=pedido(),ok=s.svcs.length&&s.day&&s.time!=null;
+  $('#svcInfo').textContent=s.svcs.length?p.valor:'marque um ou mais';
+  $('#sum').innerHTML=ok?`<b>${esc(p.nome)}</b> · ${DIAS_C[s.day.getDay()]} ${dm(s.day)} às <b>${toHH(s.time)}</b> · ${esc(p.valor)}`:'Escolha serviço, dia e horário';
+  $('#go').disabled=!ok;
+}
+const ERROS={
+  horario_ocupado:'Esse horário acabou de ser preenchido. Escolha outro.',
+  horario_passado:'Esse horário já passou. Escolha outro.',
+  fora_do_horario:'Esse horário não está mais disponível. Escolha outro.',
+  dia_folga:'Esse dia ficou fechado. Escolha outro.',
+  dia_invalido:'Esse dia não está aberto para agendamento.',
+  limite_telefone:'Esse número já tem 3 horários marcados. Fale com o Matheus pelo WhatsApp.',
+  fone_invalido:'Confira o WhatsApp com DDD.',
+  nome_invalido:'Diga seu nome para o Matheus saber quem chega.'
+};
+$('#form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const nome=$('#nome').value.trim(),fone=$('#fone').value.replace(/\D/g,'');
+  if(!nome){$('#err').textContent=ERROS.nome_invalido;$('#nome').focus();return}
+  if(fone.length<10){$('#err').textContent=ERROS.fone_invalido;$('#fone').focus();return}
+  $('#err').textContent='';
+  const s=state,p=pedido(),quando=`${DIAS[s.day.getDay()]}, ${dm(s.day)} às ${toHH(s.time)}`;
+  const txt=`Olá, Matheus! Acabei de agendar pelo site:\n• ${p.nome} (${p.valor})\n• ${quando}\nNome: ${nome}`;
+  if(sb){
+    const btn=$('#go');btn.disabled=true;btn.textContent='Agendando…';
+    const {error}=await sb.rpc('agendar',{p_dia:ymd(s.day),p_inicio:s.time,p_servicos:s.svcs.map(x=>x.id),p_nome:nome,p_fone:fone});
+    btn.textContent='Confirmar agendamento';
+    if(error){
+      const k=Object.keys(ERROS).find(k=>(error.message||'').includes(k));
+      $('#err').textContent=k?ERROS[k]:'Não deu para agendar agora. Tente de novo ou chame o Matheus no WhatsApp.';
+      try{await carregar()}catch(_){}
+      state.time=null;renderSlots();update();return;
+    }
+    $('#form').parentElement.innerHTML=`<div class="stripes" style="height:8px"></div><div class="done"><h2>Horário marcado, ${esc(nome.split(' ')[0])}!</h2><p><b>${esc(p.nome)}</b> · ${esc(quando)} · ${esc(p.valor)}</p><p>O horário já está reservado na agenda do Matheus. Se precisar desmarcar, avise pelo WhatsApp.</p><p><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="${wa(txt)}" target="_blank" rel="noopener">Avisar o Matheus no WhatsApp</a></p><button class="btn" style="background:#3a3430" type="button" onclick="location.reload()">Agendar outro horário</button></div>`;
+    return;
+  }
+  // modo demonstração: só abre o WhatsApp
+  window.open(wa(txt),'_blank','noopener');
+  $('#form').parentElement.innerHTML=`<div class="stripes" style="height:8px"></div><div class="done"><h2>Quase lá, ${esc(nome.split(' ')[0])}!</h2><p>Abrimos o WhatsApp com seu pedido: <b>${esc(p.nome)}</b>, ${esc(quando)}. É só enviar a mensagem; a confirmação chega por lá.</p><p class="note">Não abriu? <a href="${wa(txt)}" target="_blank" rel="noopener" style="color:var(--neon)">Toque aqui</a>.</p><button class="btn" type="button" onclick="location.reload()">Agendar outro horário</button></div>`;
+});
+
+/* ===== trabalhos ===== */
+$('#shots').innerHTML = TRABALHOS.map(([f,t])=>`<figure><img src="assets/${f}" alt="${esc(t)}" loading="lazy"><figcaption>${esc(t)}</figcaption></figure>`).join('');
+
+/* ===== horários / contato ===== */
+function renderInfo(){
+  const ordem=[1,2,3,4,5,6,0];
+  $('#hours').innerHTML = ordem.map(d=>{const h=HORARIO[d],folga=FOLGA.includes(d);return `<tr class="${d===new Date().getDay()?'today':''}"><td>${DIAS[d][0].toUpperCase()+DIAS[d].slice(1)}${folga?'<small>Às vezes atende: peça encaixe</small>':''}</td><td>${folga?'Folga':!h?'Fechado':toHH(h[0])+' – '+toHH(h[1])}</td></tr>`}).join('');
+  const hh=horarioDe(new Date()),nowM=new Date().getHours()*60+new Date().getMinutes();
+  $('#openNow').textContent = hh&&nowM>=hh[0]&&nowM<hh[1] ? 'Agora, até '+toHH(hh[1]) : 'Seg a sáb 09h–20h, dom até 13h';
+}
+$('#addr').textContent=ENDERECO;
+$('#mapa').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('Tradição Barbershop, '+ENDERECO);
+$('#waLink').href=wa('Olá, Matheus! Vim pelo seu site.');
+
+/* ===== início ===== */
+function iniciar(){
+  renderServicos();renderDias();renderInfo();
+  const agoraMin=new Date().getHours()*60+new Date().getMinutes()+20;
+  const first=dias.findIndex((d,i)=>{const h=horarioDe(d);return h&&!(i===0&&agoraMin+PASSO>h[1])});
+  if(first>=0){$('#d-'+first).checked=true;escolherDia(first)}else renderSlots();
+  update();
+  $('#go').textContent=sb?'Confirmar agendamento':'Confirmar no WhatsApp';
+  if(!sb) $('#modo').textContent='Modo demonstração: os horários ocupados são de exemplo.';
+}
+$('#slots').innerHTML='<p class="note">Carregando agenda…</p>';
+carregar().catch(err=>{console.error(err);if(sb){sb=null;$('#err').textContent='A agenda online está fora do ar agora; seu pedido vai pelo WhatsApp.'}demo()}).then(iniciar);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# originais em tamanho cheio (o site não usa)
+assets/raw/
+# configuração local do editor
+.claude/
+.teste/
+.DS_Store
+Thumbs.db
