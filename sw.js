@@ -1,8 +1,8 @@
 // Service worker do painel: abre rápido e funciona mesmo com internet ruim.
 // Páginas e config: tenta a rede primeiro (sempre a versão nova) e usa a cópia guardada se cair.
 // Imagens, fontes e a biblioteca: usa a cópia guardada. Dados da agenda (Supabase) nunca passam por aqui.
-const VERSAO = 'agenda-v2';
-const BASICO = ['./admin.html', './config.js', './admin.webmanifest', './assets/icons/icon-192.png', './assets/icons/icon-512.png',
+const VERSAO = 'agenda-v3';
+const BASICO = ['./admin.html', './config.js', './admin.webmanifest', './assets/icons/logo-192.png', './assets/icons/logo-512.png',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'];
 
 self.addEventListener('install', e => {

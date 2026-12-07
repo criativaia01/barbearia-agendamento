@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0f0e0d">
 <link rel="manifest" href="admin.webmanifest">
-<link rel="icon" type="image/png" href="assets/icons/icon-192.png">
-<link rel="apple-touch-icon" href="assets/icons/icon-180.png">
+<link rel="icon" type="image/png" href="assets/icons/logo-192.png">
+<link rel="apple-touch-icon" href="assets/icons/logo-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -459,7 +459,7 @@ if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js',{scope
 const instalado=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let pedido=null;
-const faixa=html=>{ if(instalado||localStorage.getItem('instalarFechado')==='1') return; $('#instalar').innerHTML=`<div class="install"><span><img src="assets/icons/icon-192.png" alt="">${html}</span><button class="link" type="button" id="instFechar">agora não</button></div>`; $('#instFechar').onclick=()=>{localStorage.setItem('instalarFechado','1');$('#instalar').innerHTML=''}; };
+const faixa=html=>{ if(instalado||localStorage.getItem('instalarFechado')==='1') return; $('#instalar').innerHTML=`<div class="install"><span><img src="assets/icons/logo-192.png" alt="">${html}</span><button class="link" type="button" id="instFechar">agora não</button></div>`; $('#instFechar').onclick=()=>{localStorage.setItem('instalarFechado','1');$('#instalar').innerHTML=''}; };
 addEventListener('beforeinstallprompt',e=>{
   e.preventDefault(); pedido=e;
   faixa('Instale a agenda como app: abre direto da tela inicial, em tela cheia. <button class="btn y s" type="button" id="instOk">Instalar</button>');
