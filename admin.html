@@ -331,7 +331,7 @@ function renderDia(){
 
 function cardCliente(x){
   const st=x.status, fone=x.fone?`<a href="${foneLink(x.fone)}" target="_blank" rel="noopener">${esc(foneFmt(x.fone))}</a>`:'';
-  const tag={marcado:'',concluido:'<span class="tag" style="background:#1f5a40">atendido</span>',faltou:'<span class="tag">faltou</span>',cancelado:'<span class="tag">cancelado</span>'}[st];
+  const tag={marcado:'',concluido:'<span class="tag" style="background:#1f5a40">atendido</span>',faltou:'<span class="tag">faltou</span>',cancelado:`<span class="tag">${x.cancelado_pelo_cliente?'cliente desmarcou':'cancelado'}</span>`}[st];
   const btns=st==='marcado'?`<button class="btn s" type="button" data-act="st" data-st="concluido" data-id="${x.id}">Atendido</button><button class="btn s" type="button" data-act="st" data-st="faltou" data-id="${x.id}">Faltou</button><button class="btn s r" type="button" data-act="cancelar" data-id="${x.id}">Cancelar</button>`
     :`<button class="btn s" type="button" data-act="st" data-st="marcado" data-id="${x.id}">Desfazer</button>`;
   return `<div class="card ${st}"><h3>${esc(x.nome)}${tag}</h3><p>${esc(x.servicos)} · ${esc(x.valor)}</p><p>${fone}${x.origem==='painel'?(fone?' · ':'')+'marcado por você':''}</p><div class="btns">${btns}</div></div>`;

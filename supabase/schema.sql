@@ -12,7 +12,8 @@ create table if not exists public.config (
   dias_antecedencia int not null default 21,
   max_por_telefone int not null default 3,
   max_por_ip_dia int not null default 4,      -- agendamentos pelo site por conexão em 24h
-  max_site_por_hora int not null default 15   -- freio geral: agendamentos pelo site por hora
+  max_site_por_hora int not null default 15,  -- freio geral: agendamentos pelo site por hora
+  cancelar_ate_min int not null default 60 check (cancelar_ate_min >= 0)  -- cliente desmarca sozinho até X min antes
 );
 insert into public.config (horario) values
   ('{"0":[540,780],"1":[540,1200],"2":[540,1200],"3":[540,1200],"4":[540,1200],"5":[540,1200],"6":[540,1200]}')
@@ -47,6 +48,8 @@ create table if not exists public.agendamentos (
   origem text not null default 'site' check (origem in ('site','painel')),
   criado_em timestamptz not null default now(),
   ip_hash text,                             -- conexão de origem, embaralhada (só para limitar abuso)
+  codigo uuid not null default gen_random_uuid() unique,  -- código secreto do cliente para desmarcar
+  cancelado_pelo_cliente boolean not null default false,
   periodo int4range generated always as (int4range(inicio, fim)) stored,
   constraint sem_sobreposicao exclude using gist (dia with =, periodo with &&) where (status in ('marcado','concluido'))
 );
@@ -107,28 +110,15 @@ grant select on public.admins to authenticated;
 grant select, insert, update, delete on public.config, public.servicos, public.agendamentos, public.bloqueios, public.dias_extra to authenticated;
 revoke all on public.config, public.servicos, public.agendamentos, public.bloqueios, public.dias_extra, public.admins from anon;
 
--- O que o site público pode ver: horários ocupados (sem nome nem telefone), serviços e configuração.
-create or replace function public.agenda_publica(p_de date, p_ate date)
-returns jsonb language sql stable security definer set search_path = public as $$
-  select jsonb_build_object(
-    'config', (select jsonb_build_object('horario', horario, 'folga', folga, 'passo', passo, 'dias', dias_antecedencia) from config where id = 1),
-    'servicos', coalesce((select jsonb_agg(jsonb_build_object('id', id, 'nome', nome, 'min', minutos, 'preco', preco) order by ordem) from servicos where ativo), '[]'::jsonb),
-    'ocupados', coalesce((select jsonb_agg(jsonb_build_object('dia', dia, 'inicio', inicio, 'fim', fim)) from (
-        select dia, inicio, fim from agendamentos where dia between p_de and least(p_ate, p_de + 60) and status in ('marcado','concluido')
-        union all
-        select dia, inicio, fim from bloqueios where dia between p_de and least(p_ate, p_de + 60)) o), '[]'::jsonb),
-    'extras', coalesce((select jsonb_agg(jsonb_build_object('dia', dia, 'inicio', inicio, 'fim', fim)) from dias_extra where dia between p_de and least(p_ate, p_de + 60)), '[]'::jsonb)
-  )
-$$;
-
--- Agendar pelo site: o servidor confere tudo (horário, folga, bloqueios, preço) antes de gravar.
-create or replace function public.agendar(p_dia date, p_inicio int, p_servicos text[], p_nome text, p_fone text)
-returns bigint language plpgsql security definer set search_path = public as $$
+-- agendar agora devolve também o código (muda o tipo de retorno, por isso o drop).
+drop function if exists public.agendar(date, int, text[], text, text);
+create function public.agendar(p_dia date, p_inicio int, p_servicos text[], p_nome text, p_fone text)
+returns jsonb language plpgsql security definer set search_path = public as $$
 declare
   c public.config;
   ex public.dias_extra;
   v_n int; v_min int; v_soma numeric; v_comb boolean; v_nomes text; v_valor text;
-  v_fim int; v_abre int; v_fecha int; v_dow int; v_id bigint;
+  v_fim int; v_abre int; v_fecha int; v_dow int; v_id bigint; v_cod uuid;
   v_ip text := btrim(split_part(coalesce(nullif(current_setting('request.headers', true), '')::json ->> 'x-forwarded-for', ''), ',', 1));
   v_iph text;
   v_hoje date := (now() at time zone 'America/Sao_Paulo')::date;
@@ -184,15 +174,61 @@ begin
 
   insert into public.agendamentos (dia, inicio, fim, servicos, valor, nome, fone, ip_hash)
   values (p_dia, p_inicio, v_fim, v_nomes, v_valor, p_nome, p_fone, v_iph)
-  returning id into v_id;
-  return v_id;
+  returning id, codigo into v_id, v_cod;
+  return jsonb_build_object('id', v_id, 'codigo', v_cod);
 exception when exclusion_violation then
   raise exception 'horario_ocupado';
 end $$;
 
+-- O que o cliente vê do próprio horário (sem telefone). Só quem tem o código consegue consultar.
+create or replace function public.meu_agendamento(p_codigo uuid)
+returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('codigo', a.codigo, 'dia', a.dia, 'inicio', a.inicio, 'fim', a.fim,
+    'servicos', a.servicos, 'valor', a.valor, 'status', a.status,
+    'pode_cancelar', a.status = 'marcado'
+      and ((a.dia + make_interval(mins => a.inicio - c.cancelar_ate_min)) at time zone 'America/Sao_Paulo') > now())
+  from public.agendamentos a, public.config c
+  where a.codigo = p_codigo and c.id = 1
+$$;
+
+-- Desmarcar pelo site: só com o código, só horário ainda marcado e dentro do prazo.
+create or replace function public.cancelar_agendamento(p_codigo uuid)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare a public.agendamentos; c public.config;
+begin
+  select * into c from public.config where id = 1;
+  select * into a from public.agendamentos where codigo = p_codigo for update;
+  if not found then raise exception 'nao_encontrado'; end if;
+  if a.status = 'cancelado' then raise exception 'ja_cancelado'; end if;
+  if a.status <> 'marcado' then raise exception 'ja_passou'; end if;
+  if ((a.dia + make_interval(mins => a.inicio - c.cancelar_ate_min)) at time zone 'America/Sao_Paulo') <= now() then
+    raise exception 'prazo_cancelamento';
+  end if;
+  update public.agendamentos set status = 'cancelado', cancelado_pelo_cliente = true where id = a.id;
+  return public.meu_agendamento(p_codigo);
+end $$;
+
+-- O site também precisa saber o prazo para avisar o cliente.
+create or replace function public.agenda_publica(p_de date, p_ate date)
+returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    'config', (select jsonb_build_object('horario', horario, 'folga', folga, 'passo', passo, 'dias', dias_antecedencia, 'cancelar_ate', cancelar_ate_min) from config where id = 1),
+    'servicos', coalesce((select jsonb_agg(jsonb_build_object('id', id, 'nome', nome, 'min', minutos, 'preco', preco) order by ordem) from servicos where ativo), '[]'::jsonb),
+    'ocupados', coalesce((select jsonb_agg(jsonb_build_object('dia', dia, 'inicio', inicio, 'fim', fim)) from (
+        select dia, inicio, fim from agendamentos where dia between p_de and least(p_ate, p_de + 60) and status in ('marcado','concluido')
+        union all
+        select dia, inicio, fim from bloqueios where dia between p_de and least(p_ate, p_de + 60)) o), '[]'::jsonb),
+    'extras', coalesce((select jsonb_agg(jsonb_build_object('dia', dia, 'inicio', inicio, 'fim', fim)) from dias_extra where dia between p_de and least(p_ate, p_de + 60)), '[]'::jsonb)
+  )
+$$;
+
 revoke all on function public.agendar(date, int, text[], text, text) from public;
+revoke all on function public.meu_agendamento(uuid) from public;
+revoke all on function public.cancelar_agendamento(uuid) from public;
 revoke all on function public.agenda_publica(date, date) from public;
 grant execute on function public.agendar(date, int, text[], text, text) to anon, authenticated;
+grant execute on function public.meu_agendamento(uuid) to anon, authenticated;
+grant execute on function public.cancelar_agendamento(uuid) to anon, authenticated;
 grant execute on function public.agenda_publica(date, date) to anon, authenticated;
 
 -- Depois de criar o login do Matheus (Authentication > Users > Add user), rode trocando o e-mail:

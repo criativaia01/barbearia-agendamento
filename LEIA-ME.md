@@ -15,6 +15,7 @@ Enquanto o `config.js` estiver vazio, o site roda em **modo demonstração**: os
    - Região: *South America (São Paulo)*.
    - Guarde a senha do banco.
 2. Vá em **SQL Editor > New query**. Cole todo o arquivo `supabase/schema.sql` e clique em **Run**.
+   - Já tinha o banco de antes? Rode só as migrações que faltam, em ordem: `supabase/migracao-01-limites.sql`, `supabase/migracao-02-cancelar.sql`.
 3. Crie o login do Matheus em **Authentication > Users > Add user > Create new user**.
    - Use o e-mail dele e uma senha.
    - Marque *Auto Confirm User*.
@@ -63,6 +64,7 @@ Pelo Supabase, em **Table Editor**:
   - `folga`: dias de folga (3 = quarta).
   - `dias_antecedencia`: até quantos dias à frente o cliente pode agendar.
   - `max_por_telefone`: quantos horários futuros um mesmo número pode ter.
+  - `cancelar_ate_min`: até quantos minutos antes do horário o cliente pode desmarcar sozinho pelo site (padrão 60). Depois disso, o site manda ele falar pelo WhatsApp.
 
 ## Segurança
 

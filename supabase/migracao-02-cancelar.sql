@@ -1,0 +1,131 @@
+-- Migração 02 — o cliente pode desmarcar o próprio horário pelo site.
+-- Rode uma vez no Supabase: SQL Editor > New query > cole tudo > Run. Pode rodar de novo sem problema.
+-- Rode ANTES de publicar a versão nova do site.
+
+-- Cada agendamento ganha um código secreto (só quem agendou recebe) e a marca de quem cancelou.
+alter table public.agendamentos add column if not exists codigo uuid not null default gen_random_uuid();
+alter table public.agendamentos add column if not exists cancelado_pelo_cliente boolean not null default false;
+create unique index if not exists agendamentos_codigo on public.agendamentos (codigo);
+-- Até quantos minutos antes do horário o cliente pode desmarcar sozinho.
+alter table public.config add column if not exists cancelar_ate_min int not null default 60 check (cancelar_ate_min >= 0);
+
+-- agendar agora devolve também o código (muda o tipo de retorno, por isso o drop).
+drop function if exists public.agendar(date, int, text[], text, text);
+create function public.agendar(p_dia date, p_inicio int, p_servicos text[], p_nome text, p_fone text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  c public.config;
+  ex public.dias_extra;
+  v_n int; v_min int; v_soma numeric; v_comb boolean; v_nomes text; v_valor text;
+  v_fim int; v_abre int; v_fecha int; v_dow int; v_id bigint; v_cod uuid;
+  v_ip text := btrim(split_part(coalesce(nullif(current_setting('request.headers', true), '')::json ->> 'x-forwarded-for', ''), ',', 1));
+  v_iph text;
+  v_hoje date := (now() at time zone 'America/Sao_Paulo')::date;
+  v_agora int := extract(hour from (now() at time zone 'America/Sao_Paulo'))::int * 60 + extract(minute from (now() at time zone 'America/Sao_Paulo'))::int;
+begin
+  select * into c from public.config where id = 1;
+  p_nome := btrim(coalesce(p_nome, ''));
+  p_fone := regexp_replace(coalesce(p_fone, ''), '\D', '', 'g');
+  if length(p_nome) not between 1 and 80 then raise exception 'nome_invalido'; end if;
+  if length(p_fone) not between 10 and 13 then raise exception 'fone_invalido'; end if;
+
+  select count(*), sum(minutos), sum(preco), bool_or(preco is null), string_agg(nome, ' + ' order by ordem)
+    into v_n, v_min, v_soma, v_comb, v_nomes
+    from public.servicos where ativo and id = any (p_servicos);
+  if v_n = 0 or v_n <> (select count(distinct s) from unnest(p_servicos) s) then raise exception 'servico_invalido'; end if;
+
+  if p_inicio % c.passo <> 0 then raise exception 'horario_invalido'; end if;
+  v_fim := p_inicio + ceil(v_min::numeric / c.passo)::int * c.passo;
+  if p_dia < v_hoje or p_dia > v_hoje + c.dias_antecedencia then raise exception 'dia_invalido'; end if;
+  if p_dia = v_hoje and p_inicio < v_agora + 20 then raise exception 'horario_passado'; end if;
+
+  v_dow := extract(dow from p_dia)::int;
+  select * into ex from public.dias_extra where dia = p_dia;
+  if found then
+    v_abre := ex.inicio; v_fecha := ex.fim;
+  elsif v_dow = any (c.folga) then
+    raise exception 'dia_folga';
+  else
+    v_abre := (c.horario -> v_dow::text ->> 0)::int;
+    v_fecha := (c.horario -> v_dow::text ->> 1)::int;
+  end if;
+  if v_abre is null or p_inicio < v_abre or v_fim > v_fecha then raise exception 'fora_do_horario'; end if;
+
+  if exists (select 1 from public.bloqueios b where b.dia = p_dia and int4range(b.inicio, b.fim) && int4range(p_inicio, v_fim)) then
+    raise exception 'horario_ocupado';
+  end if;
+  if (select count(*) from public.agendamentos a where a.fone = p_fone and a.status = 'marcado' and a.dia >= v_hoje) >= c.max_por_telefone then
+    raise exception 'limite_telefone';
+  end if;
+  -- freios contra agendamento em massa (números inventados)
+  v_iph := case when v_ip <> '' then md5('agenda-matheus:' || v_ip) end;
+  if v_iph is not null and (select count(*) from public.agendamentos a where a.ip_hash = v_iph and a.origem = 'site' and a.criado_em > now() - interval '24 hours') >= c.max_por_ip_dia then
+    raise exception 'limite_ip';
+  end if;
+  if (select count(*) from public.agendamentos a where a.origem = 'site' and a.criado_em > now() - interval '1 hour') >= c.max_site_por_hora then
+    raise exception 'muitos_pedidos';
+  end if;
+
+  v_valor := case
+    when v_comb and coalesce(v_soma, 0) > 0 then 'R$ ' || to_char(v_soma, 'FM999990') || ' + a combinar'
+    when v_comb then 'a combinar'
+    else 'R$ ' || to_char(v_soma, 'FM999990') end;
+
+  insert into public.agendamentos (dia, inicio, fim, servicos, valor, nome, fone, ip_hash)
+  values (p_dia, p_inicio, v_fim, v_nomes, v_valor, p_nome, p_fone, v_iph)
+  returning id, codigo into v_id, v_cod;
+  return jsonb_build_object('id', v_id, 'codigo', v_cod);
+exception when exclusion_violation then
+  raise exception 'horario_ocupado';
+end $$;
+
+-- O que o cliente vê do próprio horário (sem telefone). Só quem tem o código consegue consultar.
+create or replace function public.meu_agendamento(p_codigo uuid)
+returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object('codigo', a.codigo, 'dia', a.dia, 'inicio', a.inicio, 'fim', a.fim,
+    'servicos', a.servicos, 'valor', a.valor, 'status', a.status,
+    'pode_cancelar', a.status = 'marcado'
+      and ((a.dia + make_interval(mins => a.inicio - c.cancelar_ate_min)) at time zone 'America/Sao_Paulo') > now())
+  from public.agendamentos a, public.config c
+  where a.codigo = p_codigo and c.id = 1
+$$;
+
+-- Desmarcar pelo site: só com o código, só horário ainda marcado e dentro do prazo.
+create or replace function public.cancelar_agendamento(p_codigo uuid)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare a public.agendamentos; c public.config;
+begin
+  select * into c from public.config where id = 1;
+  select * into a from public.agendamentos where codigo = p_codigo for update;
+  if not found then raise exception 'nao_encontrado'; end if;
+  if a.status = 'cancelado' then raise exception 'ja_cancelado'; end if;
+  if a.status <> 'marcado' then raise exception 'ja_passou'; end if;
+  if ((a.dia + make_interval(mins => a.inicio - c.cancelar_ate_min)) at time zone 'America/Sao_Paulo') <= now() then
+    raise exception 'prazo_cancelamento';
+  end if;
+  update public.agendamentos set status = 'cancelado', cancelado_pelo_cliente = true where id = a.id;
+  return public.meu_agendamento(p_codigo);
+end $$;
+
+-- O site também precisa saber o prazo para avisar o cliente.
+create or replace function public.agenda_publica(p_de date, p_ate date)
+returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    'config', (select jsonb_build_object('horario', horario, 'folga', folga, 'passo', passo, 'dias', dias_antecedencia, 'cancelar_ate', cancelar_ate_min) from config where id = 1),
+    'servicos', coalesce((select jsonb_agg(jsonb_build_object('id', id, 'nome', nome, 'min', minutos, 'preco', preco) order by ordem) from servicos where ativo), '[]'::jsonb),
+    'ocupados', coalesce((select jsonb_agg(jsonb_build_object('dia', dia, 'inicio', inicio, 'fim', fim)) from (
+        select dia, inicio, fim from agendamentos where dia between p_de and least(p_ate, p_de + 60) and status in ('marcado','concluido')
+        union all
+        select dia, inicio, fim from bloqueios where dia between p_de and least(p_ate, p_de + 60)) o), '[]'::jsonb),
+    'extras', coalesce((select jsonb_agg(jsonb_build_object('dia', dia, 'inicio', inicio, 'fim', fim)) from dias_extra where dia between p_de and least(p_ate, p_de + 60)), '[]'::jsonb)
+  )
+$$;
+
+revoke all on function public.agendar(date, int, text[], text, text) from public;
+revoke all on function public.meu_agendamento(uuid) from public;
+revoke all on function public.cancelar_agendamento(uuid) from public;
+revoke all on function public.agenda_publica(date, date) from public;
+grant execute on function public.agendar(date, int, text[], text, text) to anon, authenticated;
+grant execute on function public.meu_agendamento(uuid) to anon, authenticated;
+grant execute on function public.cancelar_agendamento(uuid) to anon, authenticated;
+grant execute on function public.agenda_publica(date, date) to anon, authenticated;
