@@ -25,6 +25,7 @@
    LAYOUT uma coluna de até 720px; barra de dias no topo, ações rápidas, a lista */
 :root{color-scheme:dark;--bg:#0f0e0d;--bg2:#181614;--line:#2e2a26;--ink:#f2ece1;--mute:#b3aa9c;--neon:#ffd60a;--red:#d0182f;--orange:#e0601f;--green:#3fb37f}
 *{box-sizing:border-box;min-width:0}
+html{overflow-x:hidden;scrollbar-gutter:stable;overflow-anchor:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;margin:0;line-height:1.1}
 button,input,select{font:inherit}
@@ -32,13 +33,15 @@ button,input,select{font:inherit}
 .stripes{height:6px;background:repeating-linear-gradient(90deg,var(--orange) 0 14px,#111 14px 28px)}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0}
 .top h1{font-size:24px}
-.link{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;padding:8px}
+a.link{display:inline-flex;align-items:center}
+.card a{display:inline-flex;align-items:center;min-height:44px}
+.link{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;padding:8px;min-height:44px;min-width:44px}
 .btn{border:1px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:6px;padding:9px 14px;min-height:44px;cursor:pointer;font-weight:700}
 .btn:hover{border-color:#6b6256}
 .btn:focus-visible,.link:focus-visible{outline:2px solid var(--neon);outline-offset:2px}
 .btn.y{background:var(--neon);color:#111;border-color:var(--neon)}
 .btn.r{color:#ff8a8a}
-.btn.s{min-height:36px;padding:5px 10px;font-size:14px}
+.btn.s{min-height:44px;padding:6px 12px;font-size:14px}
 .field{display:block;margin-bottom:12px}
 .field span{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
 .field input,.field select{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px 12px;min-height:44px;font-size:16px}
@@ -84,17 +87,17 @@ dialog{background:var(--bg2);color:var(--ink);border:1px solid var(--line);borde
 dialog::backdrop{background:#000a}
 dialog h2{font-size:22px;margin-bottom:12px}
 .svcs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:12px}
-.svcs label{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:8px;cursor:pointer;font-size:15px}
+.svcs label{min-height:44px;display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:8px;cursor:pointer;font-size:15px}
 .svcs input{width:18px;height:18px;accent-color:#ffd60a}
 .dlg-btns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
 .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:4px;margin-bottom:14px}
-.tabs button{background:none;border:0;color:var(--mute);font-weight:700;padding:10px 4px;border-radius:5px;cursor:pointer;min-height:42px}
+.tabs button{background:none;border:0;color:var(--mute);font-weight:700;padding:10px 4px;border-radius:5px;cursor:pointer;min-height:44px}
 .tabs button[aria-pressed=true]{background:var(--neon);color:#111}
 .daynav{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin-bottom:10px;text-align:center}
 .daynav h2{font-size:clamp(19px,4.6vw,26px)}
 .daynav p{margin:2px 0 0;color:var(--mute);font-size:14px}
 .daynav .btn{font-size:22px;width:48px;padding:0}
-#btnHoje[hidden]{display:none}
+#btnHoje[hidden]{display:block;visibility:hidden}
 #btnHoje{display:block;margin:-4px 0 6px;color:var(--neon)}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:4px 0 12px}
 .stats div{background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
@@ -105,7 +108,7 @@ dialog h2{font-size:22px;margin-bottom:12px}
 .next h3{margin:2px 0;font-size:20px}
 .next p{margin:0;color:var(--mute);font-size:15px}
 .btns{display:flex;gap:6px;flex-wrap:wrap}
-.toggle{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute);margin:0 0 8px;cursor:pointer}
+.toggle{min-height:44px;display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute);margin:0 0 8px;cursor:pointer}
 .toggle input{width:18px;height:18px;accent-color:#ffd60a}
 .row.past{opacity:.5}
 .free-row .free span:first-child{font-size:15px}
@@ -121,7 +124,7 @@ dialog h2{font-size:22px;margin-bottom:12px}
 .wc small{color:var(--mute);margin-left:6px;font-size:13px}
 .link-t{white-space:normal;background:none;border:0;color:var(--ink);text-align:left;cursor:pointer;padding:0}
 @media(max-width:480px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.install{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border:1px solid var(--neon);border-radius:8px;background:color-mix(in srgb,var(--neon) 8%,var(--bg2));font-size:15px}
+.install{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:8;max-width:696px;margin:0 auto;box-shadow:0 8px 24px #000c;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--neon);border-radius:8px;background:color-mix(in srgb,var(--neon) 8%,var(--bg2));font-size:15px}
 .install img{width:36px;height:36px;border-radius:8px;flex:none}
 .install span{display:flex;gap:10px;align-items:center;flex:1;min-width:200px}
 body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -217,13 +220,14 @@ $('#login').addEventListener('submit',async e=>{
   if(error){ const m=(error.code||'')+' '+(error.message||''); $('#loginErr').textContent=/not.confirmed/i.test(m)?'Esse e-mail ainda não foi confirmado no Supabase (Authentication > Users).':/invalid/i.test(m)?'E-mail ou senha incorretos.':'Erro no login: '+error.message; return; }
   boot();
 });
-$('#sair').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
+$('#sair').addEventListener('click',async()=>{await sb.auth.signOut();AG=[];BL=[];$('#app').hidden=true;$('#login').hidden=false;$('#senha').value='';window.scrollTo(0,0)});
 
 /* ===== dados ===== */
 const horarioDe = d => { const e=EX.get(ymd(d)); if(e) return e; if(C.folga.includes(d.getDay())) return null; return C.horario[d.getDay()]||null; };
 const ehFolga = d => C.folga.includes(d.getDay()) && !EX.has(ymd(d));
 
 let CARREGADO=['9999','0000'];
+function contar(){ CONT=new Map(); for(const x of AG) if(x.status==='marcado') CONT.set(x.dia,(CONT.get(x.dia)||0)+1); }
 async function carregar(x,y){
   const de=new Date();de.setHours(0,0,0,0);de.setDate(de.getDate()-7);
   const ate=new Date();ate.setHours(0,0,0,0);ate.setDate(ate.getDate()+(C.dias_antecedencia||21)+7);
@@ -236,12 +240,11 @@ async function carregar(x,y){
   ]);
   if(ag.error||bl.error||ex.error){ toast('Erro ao carregar. Confira a internet.'); return; }
   AG=ag.data; BL=bl.data; CARREGADO=[ymd(a),ymd(b)]; EX=new Map(ex.data.map(e=>[e.dia,[e.inicio,e.fim]]));
-  CONT=new Map(); for(const x of AG) if(x.status==='marcado') CONT.set(x.dia,(CONT.get(x.dia)||0)+1);
-  render();
+  contar(); render();
 }
 
 /* ===== tela ===== */
-let aba='dia', verLivres=localStorage.getItem('verLivres')==='1', semIni=inicioSemana(dia);
+let centrarFaixa=true, aba='dia', verLivres=localStorage.getItem('verLivres')==='1', semIni=inicioSemana(dia);
 function inicioSemana(d){const s=new Date(d);s.setDate(s.getDate()-((s.getDay()+6)%7));return s}
 const valorNum = v => {const m=/R\$ ?(\d+)/.exec(v||'');return m?+m[1]:0};
 const foneLink = (f,txt) => f?`https://wa.me/${f.length<=11?'55'+f:f}${txt?'?text='+encodeURIComponent(txt):''}`:'';
@@ -250,6 +253,11 @@ const nomeDia = d => {const k=ymd(d),t=new Date();t.setHours(0,0,0,0);const am=n
 const dur = m => m<60?m+' min':(m%60?Math.floor(m/60)+'h'+String(m%60).padStart(2,'0'):m/60+'h');
 
 function render(){
+  const y=window.scrollY;          // redesenhar a lista não pode mexer na rolagem
+  desenhar();
+  if(Math.abs(window.scrollY-y)>1) window.scrollTo(0,y);
+}
+function desenhar(){
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.aba===aba));
   $('#vDia').hidden=aba!=='dia'; $('#vSemana').hidden=aba!=='semana'; $('#vBusca').hidden=aba!=='busca';
   if(aba==='dia') renderDia();
@@ -259,8 +267,9 @@ function render(){
 function renderDia(){
   const base=new Date();base.setHours(0,0,0,0);base.setDate(base.getDate()-1);
   const ds=[];for(let i=0;i<(C.dias_antecedencia||21)+2;i++){const d=new Date(base);d.setDate(base.getDate()+i);ds.push(d)}
+  const sx=$('#strip').scrollLeft;
   $('#strip').innerHTML=ds.map(d=>{const k=ymd(d),n=CONT.get(k);return `<button type="button" class="day${k===ymd(dia)?' on':''}${ehFolga(d)?' folga':''}" data-d="${k}"><small>${k===ymd(new Date())?'hoje':DIAS_C[d.getDay()]}</small><b>${d.getDate()}</b><small>${ehFolga(d)?'folga':MESES[d.getMonth()]}</small>${n?`<i>${n}</i>`:''}</button>`}).join('');
-  const on=$('#strip .on'); on&&on.scrollIntoView({block:'nearest',inline:'center'});
+  const on=$('#strip .on'), st=$('#strip'); if(on&&centrarFaixa){ st.scrollLeft=on.offsetLeft-st.clientWidth/2+on.offsetWidth/2; centrarFaixa=false; } else st.scrollLeft=sx;
 
   const k=ymd(dia),h=horarioDe(dia),hoje=k===ymd(new Date());
   const ag=AG.filter(x=>x.dia===k), ativos=ag.filter(x=>x.status==='marcado'||x.status==='concluido'), bl=BL.filter(x=>x.dia===k);
@@ -345,7 +354,7 @@ function renderSemana(){
 }
 
 /* ===== navegação ===== */
-const irDia = async d => { dia=d; aba='dia'; await garantir(d,d); render(); window.scrollTo(0,0); };
+const irDia = async d => { dia=d; aba='dia'; centrarFaixa=true; await garantir(d,d); render(); window.scrollTo(0,0); };
 async function garantir(a,b){ if(ymd(a)<CARREGADO[0]||ymd(b)>CARREGADO[1]) await carregar(a,b); }
 $('#strip').addEventListener('click',e=>{const b=e.target.closest('.day');if(!b)return;dia=parse(b.dataset.d);render()});
 $('#ant').addEventListener('click',()=>{const d=new Date(dia);d.setDate(d.getDate()-1);irDia(d)});
@@ -376,38 +385,40 @@ document.addEventListener('click',async e=>{
   const act=b.dataset.act,k=ymd(dia),h=horarioDe(dia);
   if(act==='pausa'){
     const now=new Date(),ini=Math.floor((now.getHours()*60+now.getMinutes())/5)*5,fim=Math.min(ini+ +b.dataset.min,1440);
-    await salvar(sb.from('bloqueios').insert({dia:k,inicio:ini,fim,motivo:'Pausa'}),'Pausa até '+toHH(fim));
+    await salvar(sb.from('bloqueios').insert({dia:k,inicio:ini,fim,motivo:'Pausa'}),'Pausa até '+toHH(fim),()=>BL.push({id:tmpId--,dia:k,inicio:ini,fim,motivo:'Pausa'}));
   }
   if(act==='bloq') abrirBloqueio(+b.dataset.ini);
-  if(act==='desbloq') await salvar(sb.from('bloqueios').delete().eq('id',b.dataset.id),'Horário liberado');
+  if(act==='desbloq') await salvar(sb.from('bloqueios').delete().eq('id',b.dataset.id),'Horário liberado',()=>{BL=BL.filter(x=>String(x.id)!==b.dataset.id)});
   if(act==='bloqdia'){
     const n=AG.filter(x=>x.dia===k&&x.status==='marcado').length;
     if(!confirm(n?`Bloquear o dia todo? Os ${n} cliente(s) já marcados continuam na lista; avise cada um.`:'Bloquear o dia todo para novos agendamentos?'))return;
-    await salvar(sb.from('bloqueios').insert({dia:k,inicio:h[0],fim:h[1],motivo:'Dia bloqueado'}),'Dia bloqueado');
+    await salvar(sb.from('bloqueios').insert({dia:k,inicio:h[0],fim:h[1],motivo:'Dia bloqueado'}),'Dia bloqueado',()=>BL.push({id:tmpId--,dia:k,inicio:h[0],fim:h[1],motivo:'Dia bloqueado'}));
   }
   if(act==='abrir'){
     const ini=toMin($('#abreIni').value||'09:00'),fim=toMin($('#abreFim').value||'20:00');
     if(fim<=ini){toast('O fim precisa ser depois do início');return}
-    await salvar(sb.from('dias_extra').insert({dia:k,inicio:ini,fim}),'Dia aberto para agendamento');
+    await salvar(sb.from('dias_extra').insert({dia:k,inicio:ini,fim}),'Dia aberto para agendamento',()=>EX.set(k,[ini,fim]));
   }
   if(act==='fechar'){
     const n=AG.filter(x=>x.dia===k&&x.status==='marcado').length;
     if(n&&!confirm(`Tem ${n} cliente(s) marcado(s) nesse dia. Fechar mesmo assim? Eles continuam na lista.`))return;
-    await salvar(sb.from('dias_extra').delete().eq('dia',k),'Dia fechado de novo');
+    await salvar(sb.from('dias_extra').delete().eq('dia',k),'Dia fechado de novo',()=>EX.delete(k));
   }
-  if(act==='st') await salvar(sb.from('agendamentos').update({status:b.dataset.st}).eq('id',b.dataset.id),'Atualizado');
+  if(act==='st'){ const id=b.dataset.id,nv=b.dataset.st; await salvar(sb.from('agendamentos').update({status:nv}).eq('id',id),{concluido:'Marcado como atendido',faltou:'Marcado como falta',marcado:'Desfeito'}[nv]||'Atualizado',()=>{const x=AG.find(a=>String(a.id)===id);if(x)x.status=nv}); }
   if(act==='cancelar'){
     const x=AG.find(a=>String(a.id)===b.dataset.id);
     if(!confirm(`Cancelar ${x.nome} às ${toHH(x.inicio)}? O horário fica livre no site.`))return;
-    await salvar(sb.from('agendamentos').update({status:'cancelado'}).eq('id',x.id),'Cancelado');
+    await salvar(sb.from('agendamentos').update({status:'cancelado'}).eq('id',x.id),'Cancelado',()=>{x.status='cancelado'});
     if(x.fone) window.open(`https://wa.me/${x.fone.length<=11?'55'+x.fone:x.fone}?text=${encodeURIComponent(`Oi, ${x.nome.split(' ')[0]}! Precisei cancelar seu horário de ${DIAS[dia.getDay()]} às ${toHH(x.inicio)}. Quer remarcar?`)}`,'_blank','noopener');
   }
   if(act==='novo') abrirNovo(b.dataset.ini?+b.dataset.ini:null);
 });
-async function salvar(q,msg){
+let tmpId=-1;
+async function salvar(q,msg,local){
+  if(local){ local(); contar(); render(); }
   const {error}=await q;
-  if(error){ toast(error.code==='23P01'?'Já tem cliente nesse horário':'Não salvou: '+error.message); return false; }
-  toast(msg); await carregar(); return true;
+  if(error){ toast(error.code==='23P01'?'Já tem cliente nesse horário':'Não salvou: '+error.message); await carregar(); return false; }
+  toast(msg); carregar(); return true;
 }
 
 /* ===== diálogos ===== */
@@ -415,7 +426,7 @@ const opcoesHora=(sel)=>{const h=horarioDe(dia)||[540,1200];let o='';for(let m=h
 function abrirBloqueio(ini){
   $('#dlgTitulo').textContent='Bloquear horário';
   $('#dlgCorpo').innerHTML=`<label class="field"><span>Das</span><select id="bIni">${opcoesHora(ini)}</select></label><label class="field"><span>Por quanto tempo</span><select id="bDur"><option value="30">30 min</option><option value="60">1 hora</option><option value="90">1h30</option><option value="120">2 horas</option></select></label><label class="field"><span>Motivo (só você vê)</span><input id="bMot" maxlength="80" placeholder="Almoço, compromisso…"></label>`;
-  botoes('Bloquear',async()=>{const i=+$('#bIni').value;return salvar(sb.from('bloqueios').insert({dia:ymd(dia),inicio:i,fim:Math.min(i+ +$('#bDur').value,1440),motivo:$('#bMot').value.trim()}),'Bloqueado')});
+  botoes('Bloquear',async()=>{const i=+$('#bIni').value;const fimB=Math.min(i+ +$('#bDur').value,1440),mot=$('#bMot').value.trim();return salvar(sb.from('bloqueios').insert({dia:ymd(dia),inicio:i,fim:fimB,motivo:mot}),'Bloqueado',()=>BL.push({id:tmpId--,dia:ymd(dia),inicio:i,fim:fimB,motivo:mot}))});
 }
 function abrirNovo(ini){
   $('#dlgTitulo').textContent='Marcar cliente';
@@ -430,10 +441,11 @@ function abrirNovo(ini){
     return salvar(sb.from('agendamentos').insert({dia:ymd(dia),inicio:i,fim:Math.min(i+Math.ceil(min/C.passo)*C.passo,1440),servicos:sel.map(s=>s.nome).join(' + '),valor:comb?(soma?brl(soma)+' + a combinar':'a combinar'):brl(soma),nome,fone,origem:'painel'}),'Cliente marcado');
   });
 }
+$('#dlgForm').addEventListener('submit',e=>{ if(e.submitter&&e.submitter.value==='cancel') return; e.preventDefault(); $('#dlgOk')&&$('#dlgOk').click(); });
 function botoes(rotulo,fn){
   $('#dlgErr').textContent='';
   $('#dlgBtns').innerHTML=`<button class="btn" value="cancel" formnovalidate>Voltar</button><button class="btn y" type="button" id="dlgOk">${rotulo}</button>`;
-  $('#dlgOk').onclick=async()=>{ if(await fn()) $('#dlg').close(); };
+  $('#dlgOk').onclick=async()=>{ const b=$('#dlgOk'); if(b.disabled) return; b.disabled=true; try{ if(await fn()) $('#dlg').close(); } finally { b.disabled=false; } };
   $('#dlg').showModal();
 }
 

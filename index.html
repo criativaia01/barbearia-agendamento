@@ -21,6 +21,7 @@
 :root{color-scheme:dark;--bg:#0f0e0d;--bg2:#181614;--line:#2e2a26;--ink:#f2ece1;--mute:#b3aa9c;--neon:#ffd60a;--red:#d0182f;--navy:#13235b;--orange:#e0601f;--tile1:#b9b2a4;--tile2:#55524d}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
+html{overflow-x:hidden}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
 img{max-width:100%;display:block}
 a{color:inherit}
@@ -33,10 +34,10 @@ h2{font-size:clamp(30px,4vw,44px)}
 
 /* topo */
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px max(5vw,16px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:"Alfa Slab One",serif;font-size:19px}
+.logo{display:flex;align-items:center;min-height:44px;gap:10px;text-decoration:none;font-family:"Alfa Slab One",serif;font-size:19px}
 .logo svg{width:34px;height:34px;flex:none}
 .nav{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
-.nav a{text-decoration:none;color:var(--mute);font-weight:500}
+.nav a{text-decoration:none;color:var(--mute);font-weight:500;min-height:44px;display:inline-flex;align-items:center}
 .nav a:hover{color:var(--ink)}
 .nav .cta{color:#111;background:var(--neon);padding:8px 16px;border-radius:4px;font-weight:800}
 @media(max-width:640px){.nav a:not(.cta){display:none}}
@@ -85,10 +86,12 @@ h2{font-size:clamp(30px,4vw,44px)}
 .days label span{font-size:13px}
 .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px}
 .slots label{align-items:center;justify-content:center;font-variant-numeric:tabular-nums;font-weight:700;padding:8px 4px}
+.tap{display:inline-flex;align-items:center;min-height:44px}
+#slots{min-height:150px}
 .note{font-size:14px;color:var(--mute);margin:8px 0 0}
 .off{border:1px dashed #6b6256;border-radius:6px;padding:12px 14px;font-size:15px}
 .off b{color:var(--neon)}
-.off a{display:inline-block;margin-top:8px;font-weight:700;color:var(--neon)}
+.off a{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;font-weight:700;color:var(--neon)}
 .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .fields label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
 .fields input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 12px;min-height:44px}
@@ -143,10 +146,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style>
 </head>
-<body>
+<body id="topo">
 
 <header class="top">
-  <a class="logo" href="#">
+  <a class="logo" href="#topo">
     <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#111" stroke="#ffd60a" stroke-width="2"/><g stroke="#f2ece1" stroke-width="2.4" stroke-linecap="round"><path d="M12 11l16 18M28 11L12 29"/></g><circle cx="12" cy="29" r="3" fill="none" stroke="#f2ece1" stroke-width="2"/><circle cx="28" cy="29" r="3" fill="none" stroke="#f2ece1" stroke-width="2"/></svg>
     Matheus
   </a>
@@ -173,6 +176,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
       <div class="book" id="agendar">
         <div class="stripes"></div>
+        <div class="done" id="done" hidden aria-live="polite"></div>
         <form id="form" novalidate>
           <h2>Agendar horário</h2>
 
@@ -250,9 +254,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     </div>
     <div class="visit">
       <h2 style="margin-bottom:18px">Onde atende</h2>
-      <p><b style="color:var(--ink)">Tradição Barbershop</b><br><span id="addr"></span><br><a id="mapa" target="_blank" rel="noopener" style="color:var(--neon);font-weight:700">Abrir no mapa →</a></p>
+      <p><b style="color:var(--ink)">Tradição Barbershop</b><br><span id="addr"></span><br><a id="mapa" class="tap" target="_blank" rel="noopener" style="color:var(--neon);font-weight:700">Abrir no mapa →</a></p>
       <p>Chegue 5 minutos antes. Se for atrasar mais de 15, avise o Matheus pelo WhatsApp para remarcar.</p>
-      <a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" id="waLink" href="#">Falar com o Matheus</a>
+      <a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" id="waLink" href="https://wa.me/556293544454" target="_blank" rel="noopener">Falar com o Matheus</a>
     </div>
   </div>
 </section>
@@ -415,13 +419,32 @@ $('#form').addEventListener('submit',async e=>{
       try{await carregar()}catch(_){}
       state.time=null;renderSlots();update();return;
     }
-    $('#form').parentElement.innerHTML=`<div class="stripes" style="height:8px"></div><div class="done"><h2>Horário marcado, ${esc(nome.split(' ')[0])}!</h2><p><b>${esc(p.nome)}</b> · ${esc(quando)} · ${esc(p.valor)}</p><p>O horário já está reservado na agenda do Matheus. Se precisar desmarcar, avise pelo WhatsApp.</p><p><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="${wa(txt)}" target="_blank" rel="noopener">Avisar o Matheus no WhatsApp</a></p><button class="btn" style="background:#3a3430" type="button" onclick="location.reload()">Agendar outro horário</button></div>`;
+    // atualização otimista: o horário reservado some da lista na hora
+    const k=ymd(s.day); if(!OCUP.has(k))OCUP.set(k,[]); OCUP.get(k).push([s.time,s.time+p.bloco]);
+    mostrarFeito(`<h2>Horário marcado, ${esc(nome.split(' ')[0])}!</h2><p><b>${esc(p.nome)}</b> · ${esc(quando)} · ${esc(p.valor)}</p><p>O horário já está reservado na agenda do Matheus. Se precisar desmarcar, avise pelo WhatsApp.</p><p><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="${wa(txt)}" target="_blank" rel="noopener">Avisar o Matheus no WhatsApp</a></p><button class="btn" style="background:#3a3430" type="button" id="outro">Agendar outro horário</button>`);
+    carregar().catch(()=>{});
     return;
   }
   // modo demonstração: só abre o WhatsApp
   window.open(wa(txt),'_blank','noopener');
-  $('#form').parentElement.innerHTML=`<div class="stripes" style="height:8px"></div><div class="done"><h2>Quase lá, ${esc(nome.split(' ')[0])}!</h2><p>Abrimos o WhatsApp com seu pedido: <b>${esc(p.nome)}</b>, ${esc(quando)}. É só enviar a mensagem; a confirmação chega por lá.</p><p class="note">Não abriu? <a href="${wa(txt)}" target="_blank" rel="noopener" style="color:var(--neon)">Toque aqui</a>.</p><button class="btn" type="button" onclick="location.reload()">Agendar outro horário</button></div>`;
+  mostrarFeito(`<h2>Quase lá, ${esc(nome.split(' ')[0])}!</h2><p>Abrimos o WhatsApp com seu pedido: <b>${esc(p.nome)}</b>, ${esc(quando)}. É só enviar a mensagem; a confirmação chega por lá.</p><p class="note">Não abriu? <a class="tap" href="${wa(txt)}" target="_blank" rel="noopener" style="color:var(--neon)">Toque aqui</a>.</p><button class="btn" type="button" id="outro">Agendar outro horário</button>`);
 });
+function mostrarFeito(html){
+  const box=$('#agendar'),h=box.offsetHeight;
+  $('#done').innerHTML=html; $('#form').hidden=true; $('#done').hidden=false;
+  box.style.minHeight=Math.min(h,520)+'px';               // o cartão não encolhe de repente
+  if(box.getBoundingClientRect().top<0) box.scrollIntoView({block:'start'});
+  $('#outro').addEventListener('click',novoAgendamento);
+}
+function novoAgendamento(){
+  state.svcs=[];state.time=null;
+  document.querySelectorAll('#services input').forEach(i=>i.checked=false);
+  $('#err').textContent='';
+  $('#done').hidden=true; $('#form').hidden=false; $('#agendar').style.minHeight='';
+  renderSlots(); update();
+  $('#go').textContent=sb?'Confirmar agendamento':'Confirmar no WhatsApp';
+  $('#services input')&&$('#services input').focus({preventScroll:true});
+}
 
 /* ===== trabalhos ===== */
 $('#shots').innerHTML = TRABALHOS.map(([f,t])=>`<figure><img src="assets/${f}" alt="${esc(t)}" loading="lazy"><figcaption>${esc(t)}</figcaption></figure>`).join('');
@@ -439,7 +462,12 @@ $('#waLink').href=wa('Olá, Matheus! Vim pelo seu site.');
 
 /* ===== início ===== */
 function iniciar(){
+  const marcados=state.svcs.map(s=>s.id), diaAntes=state.day&&ymd(state.day);
   renderServicos();renderDias();renderInfo();
+  marcados.forEach(id=>{const i=document.getElementById('svc-'+id);if(i)i.checked=true});
+  state.svcs=SERVICOS.filter(s=>marcados.includes(s.id));
+  const manter=diaAntes?dias.findIndex(d=>ymd(d)===diaAntes&&(horarioDe(d)||folgaDe(d))):-1;
+  if(manter>=0){$('#d-'+manter).checked=true;escolherDia(manter);update();$('#go').textContent=sb?'Confirmar agendamento':'Confirmar no WhatsApp';if(!sb)$('#modo').textContent='Modo demonstração: os horários ocupados são de exemplo.';return}
   const agoraMin=new Date().getHours()*60+new Date().getMinutes()+20;
   const first=dias.findIndex((d,i)=>{const h=horarioDe(d);return h&&!(i===0&&agoraMin+PASSO>h[1])});
   if(first>=0){$('#d-'+first).checked=true;escolherDia(first)}else renderSlots();
@@ -447,7 +475,8 @@ function iniciar(){
   $('#go').textContent=sb?'Confirmar agendamento':'Confirmar no WhatsApp';
   if(!sb) $('#modo').textContent='Modo demonstração: os horários ocupados são de exemplo.';
 }
-$('#slots').innerHTML='<p class="note">Carregando agenda…</p>';
+renderServicos();renderDias();renderInfo();
+$('#slots').innerHTML='<p class="note">Carregando horários…</p>';
 carregar().catch(err=>{console.error(err);if(sb){sb=null;$('#err').textContent='A agenda online está fora do ar agora; seu pedido vai pelo WhatsApp.'}demo()}).then(iniciar);
 }
 </script>
