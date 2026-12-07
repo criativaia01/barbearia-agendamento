@@ -211,7 +211,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
             <h3>Seus dados</h3>
             <div class="fields">
               <div><label for="nome">Nome</label><input id="nome" autocomplete="name" placeholder="Como te chamamos"></div>
-              <div><label for="fone">WhatsApp</label><input id="fone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(62) 99999-0000"></div>
+              <div><label for="fone">WhatsApp</label><input id="fone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(62) 99999-0000" maxlength="15"></div>
             </div>
           </div>
 
@@ -394,6 +394,13 @@ function renderSlots(){
 }
 $('#slots').addEventListener('change',e=>{state.time=+e.target.value;update()});
 
+/* ===== WhatsApp: formata enquanto digita, (62) 99999-0000 ===== */
+const fmtFone=v=>{let d=v.replace(/\D/g,'');if(d.length>11&&d.startsWith('55'))d=d.slice(2);d=d.slice(0,11);
+  if(d.length<=2)return d.length?'('+d:'';const n=d.slice(2),corte=d.length===11?5:4;
+  return `(${d.slice(0,2)}) `+(n.length>corte?n.slice(0,corte)+'-'+n.slice(corte):n)};
+$('#fone').addEventListener('input',e=>{const el=e.target;if(e.inputType&&e.inputType.startsWith('delete')&&/\D$/.test(el.value))return;el.value=fmtFone(el.value)});
+$('#fone').addEventListener('blur',e=>{e.target.value=fmtFone(e.target.value)});
+
 /* ===== resumo e envio ===== */
 function update(){
   const s=state,p=pedido(),ok=s.svcs.length&&s.day&&s.time!=null;
@@ -417,7 +424,7 @@ $('#form').addEventListener('submit',async e=>{
   e.preventDefault();
   const nome=$('#nome').value.trim(),fone=$('#fone').value.replace(/\D/g,'');
   if(!nome){$('#err').textContent=ERROS.nome_invalido;$('#nome').focus();return}
-  if(fone.length<10){$('#err').textContent=ERROS.fone_invalido;$('#fone').focus();return}
+  if(fone.length<10||fone.length>11){$('#err').textContent=ERROS.fone_invalido;$('#fone').focus();return}
   $('#err').textContent='';
   const s=state,p=pedido(),quando=`${DIAS[s.day.getDay()]}, ${dm(s.day)} às ${toHH(s.time)}`;
   const txt=`Olá, Matheus! Acabei de agendar pelo site:\n• ${p.nome} (${p.valor})\n• ${quando}\nNome: ${nome}`;
