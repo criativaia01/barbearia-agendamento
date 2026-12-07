@@ -10,7 +10,9 @@ create table if not exists public.config (
   folga int[] not null default '{3}',     -- dias de folga (3 = quarta); abrem só por dias_extra
   passo int not null default 30 check (passo between 5 and 120),
   dias_antecedencia int not null default 21,
-  max_por_telefone int not null default 3
+  max_por_telefone int not null default 3,
+  max_por_ip_dia int not null default 4,      -- agendamentos pelo site por conexão em 24h
+  max_site_por_hora int not null default 15   -- freio geral: agendamentos pelo site por hora
 );
 insert into public.config (horario) values
   ('{"0":[540,780],"1":[540,1200],"2":[540,1200],"3":[540,1200],"4":[540,1200],"5":[540,1200],"6":[540,1200]}')
@@ -44,6 +46,7 @@ create table if not exists public.agendamentos (
   status text not null default 'marcado' check (status in ('marcado','concluido','faltou','cancelado')),
   origem text not null default 'site' check (origem in ('site','painel')),
   criado_em timestamptz not null default now(),
+  ip_hash text,                             -- conexão de origem, embaralhada (só para limitar abuso)
   periodo int4range generated always as (int4range(inicio, fim)) stored,
   constraint sem_sobreposicao exclude using gist (dia with =, periodo with &&) where (status in ('marcado','concluido'))
 );
@@ -126,6 +129,8 @@ declare
   ex public.dias_extra;
   v_n int; v_min int; v_soma numeric; v_comb boolean; v_nomes text; v_valor text;
   v_fim int; v_abre int; v_fecha int; v_dow int; v_id bigint;
+  v_ip text := btrim(split_part(coalesce(nullif(current_setting('request.headers', true), '')::json ->> 'x-forwarded-for', ''), ',', 1));
+  v_iph text;
   v_hoje date := (now() at time zone 'America/Sao_Paulo')::date;
   v_agora int := extract(hour from (now() at time zone 'America/Sao_Paulo'))::int * 60 + extract(minute from (now() at time zone 'America/Sao_Paulo'))::int;
 begin
@@ -163,14 +168,22 @@ begin
   if (select count(*) from public.agendamentos a where a.fone = p_fone and a.status = 'marcado' and a.dia >= v_hoje) >= c.max_por_telefone then
     raise exception 'limite_telefone';
   end if;
+  -- freios contra agendamento em massa (números inventados)
+  v_iph := case when v_ip <> '' then md5('agenda-matheus:' || v_ip) end;
+  if v_iph is not null and (select count(*) from public.agendamentos a where a.ip_hash = v_iph and a.origem = 'site' and a.criado_em > now() - interval '24 hours') >= c.max_por_ip_dia then
+    raise exception 'limite_ip';
+  end if;
+  if (select count(*) from public.agendamentos a where a.origem = 'site' and a.criado_em > now() - interval '1 hour') >= c.max_site_por_hora then
+    raise exception 'muitos_pedidos';
+  end if;
 
   v_valor := case
     when v_comb and coalesce(v_soma, 0) > 0 then 'R$ ' || to_char(v_soma, 'FM999990') || ' + a combinar'
     when v_comb then 'a combinar'
     else 'R$ ' || to_char(v_soma, 'FM999990') end;
 
-  insert into public.agendamentos (dia, inicio, fim, servicos, valor, nome, fone)
-  values (p_dia, p_inicio, v_fim, v_nomes, v_valor, p_nome, p_fone)
+  insert into public.agendamentos (dia, inicio, fim, servicos, valor, nome, fone, ip_hash)
+  values (p_dia, p_inicio, v_fim, v_nomes, v_valor, p_nome, p_fone, v_iph)
   returning id into v_id;
   return v_id;
 exception when exclusion_violation then
