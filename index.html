@@ -41,7 +41,9 @@ h2{font-size:clamp(30px,4vw,44px)}
 .nav a{text-decoration:none;color:var(--mute);font-weight:500;min-height:44px;display:inline-flex;align-items:center}
 .nav a:hover{color:var(--ink)}
 .nav .cta{color:#111;background:var(--neon);padding:8px 16px;border-radius:4px;font-weight:800}
-@media(max-width:640px){.nav a:not(.cta){display:none}}
+.nav a{white-space:nowrap}
+@media(max-width:640px){.nav{gap:14px;flex-wrap:nowrap}.nav a:not(.cta,.fixo){display:none}.nav .fixo{color:var(--ink);font-size:15px}}
+@media(max-width:379px){.logo span{display:none}}
 
 /* hero */
 .hero{position:relative;isolation:isolate;background:#000}
@@ -49,20 +51,19 @@ h2{font-size:clamp(30px,4vw,44px)}
 .hero-img img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;opacity:.5}
 .hero-img::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0f0e0d 0%,rgba(15,14,13,.75) 38%,rgba(15,14,13,.2) 70%),linear-gradient(0deg,#0f0e0d 0%,transparent 30%)}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:clamp(24px,4vw,64px);align-items:start}
-.hero-copy{padding-top:clamp(8px,4vw,56px)}
-.hero h1{font-size:clamp(48px,6vw,88px)}
+.hero-copy{padding-top:clamp(8px,4vw,56px);container-type:inline-size;--foto:clamp(76px,8vw,112px);--vao:clamp(14px,2vw,22px)}
+.hero h1{font-size:clamp(18px,calc((100cqw - var(--foto) - var(--vao))/9.4),60px);white-space:nowrap}
 .hero p.lead{font-size:18px;max-width:34ch;color:var(--ink);margin:18px 0 26px}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:14px 28px;max-width:520px;margin:0;padding:0;list-style:none}
 .facts b{display:block;font-size:13px;color:var(--neon);font-weight:700}
 .facts span{color:var(--ink)}
-.who{display:flex;align-items:center;gap:clamp(14px,2vw,22px)}
-.who img{width:clamp(76px,8vw,112px);aspect-ratio:1;border-radius:50%;object-fit:cover;border:3px solid var(--neon);box-shadow:0 0 22px color-mix(in srgb,var(--neon) 40%,transparent);flex:none}
-.role{display:block;font-family:Archivo,sans-serif;font-size:16px;font-weight:700;color:var(--neon);letter-spacing:0;margin-top:8px}
+.who{display:flex;align-items:center;gap:var(--vao)}
+.who img{width:var(--foto);aspect-ratio:1;border-radius:50%;object-fit:cover;border:3px solid var(--neon);box-shadow:0 0 22px color-mix(in srgb,var(--neon) 40%,transparent);flex:none}
 .days .wed label{border-style:dashed}
 @media(max-width:900px){.hero-grid{grid-template-columns:minmax(0,1fr)}.hero-img{position:relative;height:300px;inset:auto}.hero-img img{opacity:.85}.hero-img::after{background:linear-gradient(0deg,#0f0e0d 0%,transparent 45%)}.hero{display:flex;flex-direction:column}.hero .band{padding-top:0}.hero-copy{order:-1;padding-top:28px}}
 
 /* agendamento */
-.book{background:var(--bg2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.book{scroll-margin-top:80px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .book .stripes{height:8px}
 .book form{padding:22px clamp(16px,3vw,28px) 24px}
 .book h2{font-size:28px}
@@ -112,12 +113,23 @@ h2{font-size:clamp(30px,4vw,44px)}
 .meu{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--neon);border-radius:6px;margin-bottom:8px;background:color-mix(in srgb,var(--neon) 6%,var(--bg))}
 .meu p{margin:0;display:flex;flex-direction:column;gap:2px;min-width:0}
 .meu p span{font-size:14px;color:var(--mute)}
+.meu p .selo{font-size:13px;font-weight:700;color:var(--neon)}
+.meu p b{font-size:18px}
+.achado{border-color:var(--line)}
+.busca{margin:0 0 12px}
+.busca summary{display:flex;align-items:center;min-height:44px;cursor:pointer;color:var(--neon);font-weight:700}
+.busca summary:focus-visible{outline:2px solid var(--neon);outline-offset:2px}
+.book .busca form{padding:0;display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.busca .fields{flex:1 1 180px;grid-template-columns:minmax(0,1fr)}
+.busca .achados{margin-top:10px}
+.avisar{display:flex;flex-direction:column;gap:8px;margin:16px 0}
+.avisar .btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
 .meu .acoes{display:flex;gap:8px;flex-wrap:wrap}
-.btn.sec{background:#3a3430;font-size:15px;padding:10px 16px;min-height:44px}
+.btn.sec{display:inline-flex;align-items:center;text-decoration:none;background:#3a3430;font-size:15px;padding:10px 16px;min-height:44px}
 .btn.sec:hover{background:#4a423c}
 .btn.perigo{font-size:15px;padding:10px 16px;min-height:44px}
 .meus .tap{color:var(--neon);font-weight:700}
-.done{padding:28px;text-align:left}
+.done{scroll-margin-top:72px;padding:28px;text-align:left}
 .done h2{color:var(--neon)}
 
 /* trabalhos */
@@ -162,12 +174,13 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 <header class="top">
   <a class="logo" href="#topo">
     <img src="assets/icons/logo-102.png" alt="" width="34" height="34">
-    Matheus
+    <span>Matheus</span>
   </a>
   <nav class="nav">
     <a href="#trabalhos">Trabalhos</a>
     <a href="#sobre">Sobre</a>
     <a href="#horarios">Horários</a>
+    <a class="fixo" href="#agendar" id="verMeus">Meu horário</a>
     <a class="cta" href="#agendar">Agendar</a>
   </nav>
 </header>
@@ -177,7 +190,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   <div class="band">
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <div class="who"><img src="assets/matheus-rosto.jpg" alt="Matheus, de boné preto e camisa da Tradição Barbershop"><h1>Matheus<span class="role">Barbeiro na Tradição Barbershop</span></h1></div>
+        <div class="who"><img src="assets/matheus-rosto.jpg" alt="Matheus, de boné preto e camisa da Tradição Barbershop"><h1>@mb_barber062</h1></div>
         <p class="lead">Corte, barba, freestyle, pigmentação, sobrancelha, platinado e luzes. Escolha o horário aqui e chegue só para sentar na cadeira.</p>
         <ul class="facts">
           <li><b>Atendimento</b><span id="openNow">Seg a sáb</span></li>
@@ -289,10 +302,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 const CFG = window.AGENDA_CONFIG || {};
 let sb = CFG.supabaseUrl && CFG.supabaseAnonKey && window.supabase ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey) : null;
 const WHATS = CFG.whatsapp || '556293544454';
+const WHATS_LOJA = CFG.whatsappBarbearia || '';
 const ENDERECO = CFG.endereco || '';
 let PASSO = 30, DIAS_ANT = 21, FOLGA = [3], CANCELAR_ATE = 60;
 // minutos desde 00:00 por dia da semana (0 = domingo)
-let HORARIO = {0:[540,780],1:[540,1200],2:[540,1200],3:[540,1200],4:[540,1200],5:[540,1200],6:[540,1200]};
+let HORARIO = {0:[540,780],1:[540,1230],2:[540,1230],3:[540,1230],4:[540,1230],5:[540,1230],6:[540,1230]};
 // preco null = a combinar; min = tempo reservado na agenda (o real varia)
 let SERVICOS = [
   {id:'corte',nome:'Corte',min:30,preco:30},{id:'barba',nome:'Barba',min:30,preco:30},{id:'pigment',nome:'Pigmentação',min:30,preco:30},
@@ -316,7 +330,8 @@ const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','ag
 const toHH = m => String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 const brl = v => 'R$ '+Number(v).toFixed(0);
 const ymd = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const wa = txt => 'https://wa.me/'+WHATS+'?text='+encodeURIComponent(txt);
+const wa = (txt,num=WHATS) => 'https://wa.me/'+num+'?text='+encodeURIComponent(txt);
+const hCurta = m => String(Math.floor(m/60)).padStart(2,'0')+'h'+(m%60?String(m%60).padStart(2,'0'):'');
 const dm = d => d.getDate()+'/'+(d.getMonth()+1);
 
 const state = {svcs:[],day:null,time:null};
@@ -398,8 +413,9 @@ $('#slots').addEventListener('change',e=>{state.time=+e.target.value;update()});
 const fmtFone=v=>{let d=v.replace(/\D/g,'');if(d.length>11&&d.startsWith('55'))d=d.slice(2);d=d.slice(0,11);
   if(d.length<=2)return d.length?'('+d:'';const n=d.slice(2),corte=d.length===11?5:4;
   return `(${d.slice(0,2)}) `+(n.length>corte?n.slice(0,corte)+'-'+n.slice(corte):n)};
-$('#fone').addEventListener('input',e=>{const el=e.target;if(e.inputType&&e.inputType.startsWith('delete')&&/\D$/.test(el.value))return;el.value=fmtFone(el.value)});
-$('#fone').addEventListener('blur',e=>{e.target.value=fmtFone(e.target.value)});
+const campoFone=e=>e.target.matches&&e.target.matches('input[type=tel]');
+document.addEventListener('input',e=>{if(!campoFone(e))return;const el=e.target;if(e.inputType&&e.inputType.startsWith('delete')&&/\D$/.test(el.value))return;el.value=fmtFone(el.value)});
+document.addEventListener('focusout',e=>{if(campoFone(e))e.target.value=fmtFone(e.target.value)});
 
 /* ===== resumo e envio ===== */
 function update(){
@@ -442,8 +458,10 @@ $('#form').addEventListener('submit',async e=>{
     const k=ymd(s.day); if(!OCUP.has(k))OCUP.set(k,[]); OCUP.get(k).push([s.time,s.time+p.bloco]);
     const cod=data&&data.codigo;
     if(cod){ MEUS.push({codigo:cod,dia:k,inicio:s.time,fim:s.time+p.bloco,servicos:p.nome,valor:p.valor,status:'marcado'}); gravarMeus(); renderMeus(); }
-    const txtW=cod?txt+`\nSe eu precisar desmarcar: ${linkDesmarcar(cod)}`:txt;
-    mostrarFeito(`<h2>Horário marcado, ${esc(nome.split(' ')[0])}!</h2><p><b>${esc(p.nome)}</b> · ${esc(quando)} · ${esc(p.valor)}</p><p>O horário já está reservado na agenda do Matheus. ${cod?`Se não puder vir, desmarque em <b>Seus horários</b>, aqui em cima, até ${fmtPrazo()} antes. O link para desmarcar também vai na mensagem do WhatsApp.`:'Se precisar desmarcar, avise pelo WhatsApp.'}</p><p><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="${wa(txtW)}" target="_blank" rel="noopener">Avisar o Matheus no WhatsApp</a></p><button class="btn" style="background:#3a3430" type="button" id="outro">Agendar outro horário</button>`);
+    const txtW=cod?txt+`\nVer ou desmarcar meu horário: ${linkHorario(cod)}`:txt;
+    // para a barbearia vai sem o link: quem tem o link consegue desmarcar
+    const txtLoja=`Olá! Acabei de agendar com o Matheus pelo site:\n• ${p.nome} (${p.valor})\n• ${quando}\nNome: ${nome}`;
+    mostrarFeito(`<h2>Horário marcado, ${esc(nome.split(' ')[0])}!</h2><p><b>${esc(p.nome)}</b> · ${esc(quando)} · ${esc(p.valor)}</p><p>O horário já está reservado na agenda do Matheus. ${cod?`O comprovante está aqui em cima. Para ver de novo, entre no site e toque em <b>Meu horário</b>. Se não puder vir, desmarque por lá até ${fmtPrazo()} antes.`:'Se precisar desmarcar, avise pelo WhatsApp.'}</p>${WHATS_LOJA?'<p><b>Falta só avisar: toque nos dois botões e envie as mensagens.</b></p>':''}<div class="avisar"><a class="btn" href="${wa(txtW)}" target="_blank" rel="noopener">Avisar o Matheus</a>${WHATS_LOJA?`<a class="btn" href="${wa(txtLoja,WHATS_LOJA)}" target="_blank" rel="noopener">Avisar a barbearia</a>`:''}</div><button class="btn sec" type="button" id="outro">Agendar outro horário</button>`);
     carregar().catch(()=>{});
     return;
   }
@@ -455,7 +473,8 @@ function mostrarFeito(html){
   const box=$('#agendar'),h=box.offsetHeight;
   $('#done').innerHTML=html; $('#form').hidden=true; $('#done').hidden=false;
   box.style.minHeight=Math.min(h,520)+'px';               // o cartão não encolhe de repente
-  if(box.getBoundingClientRect().top<0) box.scrollIntoView({block:'start'});
+  const r=$('#done').getBoundingClientRect();              // os botões de aviso precisam estar à vista
+  if(r.top<80||r.bottom>innerHeight) $('#done').scrollIntoView({block:'start',behavior:'instant'});
   $('#outro').addEventListener('click',novoAgendamento);
 }
 function novoAgendamento(){
@@ -471,34 +490,68 @@ function novoAgendamento(){
 /* ===== seus horários: o cliente desmarca sozinho ===== */
 const CHAVE='meus-horarios', UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 let MEUS=[];
-const gravarMeus=()=>{try{localStorage.setItem(CHAVE,JSON.stringify(MEUS.filter(x=>x.status==='marcado').slice(-6).map(x=>x.codigo)))}catch(_){}};
-const linkDesmarcar=c=>location.origin+location.pathname+'?desmarcar='+c;
+let SEM_RESPOSTA=[];       // códigos salvos que não deu para consultar agora (internet caiu): não apagar
+let meusProntos=false, meusAberto=false;
+const gravarMeus=()=>{try{localStorage.setItem(CHAVE,JSON.stringify([...new Set([...SEM_RESPOSTA,...MEUS.filter(x=>x.status==='marcado').map(x=>x.codigo)])].slice(-6)))}catch(_){}};
+const linkHorario=c=>location.origin+location.pathname+'?horario='+c;
 const fmtPrazo=()=>CANCELAR_ATE%60===0&&CANCELAR_ATE?(CANCELAR_ATE/60)+'h':CANCELAR_ATE+' min';
 const dataDe=x=>new Date(x.dia+'T00:00');
 const quandoDe=x=>{const d=dataDe(x);return `${DIAS_C[d.getDay()]} ${dm(d)} às ${toHH(x.inicio)}`};
 const podeDesmarcar=x=>x.pode_cancelar!==false&&dataDe(x).getTime()+(x.inicio-CANCELAR_ATE)*60000>Date.now();
-function renderMeus(aviso){
-  const box=$('#meus'),l=MEUS.filter(x=>x.status==='marcado');
-  if(!l.length&&!aviso){box.hidden=true;box.innerHTML='';return}
-  box.hidden=false;
-  box.innerHTML='<h3>Seus horários</h3>'+(aviso?`<p class="note" style="margin:0 0 8px">${aviso}</p>`:'')+l.map(x=>`<div class="meu" data-c="${esc(x.codigo)}"><p><b>${esc(quandoDe(x))}</b><span>${esc(x.servicos)} · ${esc(x.valor)}</span></p><div class="acoes">${podeDesmarcar(x)
-    ?'<button type="button" class="btn sec" data-acao="pedir">Desmarcar</button>'
-    :`<a class="tap" href="${wa('Olá, Matheus! Não vou conseguir ir '+quandoDe(x)+'. Pode desmarcar?')}" target="_blank" rel="noopener">Desmarcar pelo WhatsApp</a>`}</div></div>`).join('');
+/* salvar na agenda do celular: arquivo .ics no iPhone, Google Agenda no resto */
+const EH_IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const utc=(x,m)=>new Date(Date.parse(x.dia+'T00:00:00-03:00')+m*60000).toISOString().replace(/[-:]|\.\d{3}/g,'');
+const LOCAL='Tradição Barbershop, '+ENDERECO;
+const linkGoogle=x=>'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:x.servicos+' com o Matheus',dates:utc(x,x.inicio)+'/'+utc(x,x.fim),location:LOCAL});
+function baixarIcs(x){
+  const t=s=>s.replace(/[\\;,]/g,'\\$&');
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Agenda do Matheus//PT-BR','BEGIN:VEVENT','UID:'+x.codigo,'DTSTAMP:'+utc(x,x.inicio),'DTSTART:'+utc(x,x.inicio),'DTEND:'+utc(x,x.fim),
+    'SUMMARY:'+t(x.servicos+' com o Matheus'),'LOCATION:'+t(LOCAL),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Horário com o Matheus','TRIGGER:-PT1H','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='horario-matheus.ics';
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
 }
+function renderMeus(aviso){
+  const box=$('#meus'),l=MEUS.filter(x=>x.status==='marcado').sort((a,b)=>a.dia===b.dia?a.inicio-b.inicio:a.dia<b.dia?-1:1);
+  if(!l.length&&!aviso&&!meusAberto){box.hidden=true;box.innerHTML='';return}
+  box.hidden=false;
+  if(!aviso&&!l.length) aviso=!meusProntos?'Carregando…':!sb?'A agenda online está fora do ar agora. Tente de novo daqui a pouco.':SEM_RESPOSTA.length?'Não deu para carregar seu horário agora. Confira a internet e abra o site de novo.':'Nenhum horário salvo neste aparelho.';
+  box.innerHTML='<h3>Seus horários</h3>'+(aviso?`<p class="note" style="margin:0 0 8px">${aviso}</p>`:'')+l.map(x=>`<div class="meu" data-c="${esc(x.codigo)}"><p><span class="selo">Comprovante · horário reservado</span><b>${esc(quandoDe(x))}</b><span>${esc(x.servicos)} · ${esc(x.valor)}</span><span>${esc(LOCAL)}</span></p><div class="acoes">${EH_IOS?'<button type="button" class="btn sec" data-acao="ics">Salvar na agenda</button>':`<a class="btn sec" href="${esc(linkGoogle(x))}" target="_blank" rel="noopener">Salvar na agenda</a>`}${podeDesmarcar(x)
+    ?'<button type="button" class="btn sec" data-acao="pedir">Desmarcar</button>'
+    :`<a class="tap" href="${wa('Olá, Matheus! Não vou conseguir ir '+quandoDe(x)+'. Pode desmarcar?')}" target="_blank" rel="noopener">Desmarcar pelo WhatsApp</a>`}</div></div>`).join('')
+    +(sb&&meusProntos?`<details class="busca"${l.length?'':' open'}><summary>Agendou em outro aparelho? Busque pelo WhatsApp</summary><form id="buscaForm" novalidate><div class="fields"><div><label for="buscaFone">WhatsApp usado no agendamento</label><input id="buscaFone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(62) 99999-0000" maxlength="15"></div></div><button class="btn sec" type="submit">Buscar</button></form><div class="achados" id="achados" role="status"></div></details>`:'');
+}
+$('#verMeus').addEventListener('click',e=>{e.preventDefault();meusAberto=true;renderMeus();$('#agendar').scrollIntoView({block:'start'})});
+$('#meus').addEventListener('submit',async e=>{
+  if(e.target.id!=='buscaForm')return;
+  e.preventDefault();
+  const out=$('#achados'),btn=e.target.querySelector('button'),fone=$('#buscaFone').value.replace(/\D/g,'');
+  const nota=t=>{out.innerHTML=`<p class="note">${t}</p>`};
+  if(fone.length<10||fone.length>11){nota(ERROS.fone_invalido);$('#buscaFone').focus();return}
+  btn.disabled=true;nota('Buscando…');
+  const {data,error}=await sb.rpc('buscar_horarios',{p_fone:fone}).then(r=>r,err=>({error:err}));
+  btn.disabled=false;
+  if(error){nota((error.message||'').includes('muitas_buscas')?'Muitas buscas seguidas. Tente de novo daqui a uma hora ou fale com o Matheus.':'Não deu para buscar agora. Tente de novo em instantes.');return}
+  if(!data.length){nota('Nenhum horário marcado com esse número. Confira se é o mesmo WhatsApp do agendamento.');return}
+  out.innerHTML=data.map(x=>`<div class="meu achado"><p><b>${esc(quandoDe(x))}</b><span>${esc(x.servicos)}</span></p></div>`).join('')+`<p class="note">Para desmarcar, abra o link que foi na sua mensagem para o Matheus ou <a href="${wa('Olá, Matheus! Preciso falar sobre meu horário de '+quandoDe(data[0])+'.')}" target="_blank" rel="noopener">fale com ele</a>.</p>`;
+});
 async function carregarMeus(){
   let cods=[];try{cods=JSON.parse(localStorage.getItem(CHAVE))||[]}catch(_){}
-  const url=new URLSearchParams(location.search).get('desmarcar');
+  if(!Array.isArray(cods)) cods=[];
+  const q=new URLSearchParams(location.search),url=q.get('horario')||q.get('desmarcar'); // ?desmarcar= : links já enviados
   const doLink=url&&UUID.test(url)?url:null;
   if(doLink&&!cods.includes(doLink)) cods.push(doLink);
   if(url) history.replaceState(null,'',location.pathname+location.hash);
   cods=cods.filter(c=>typeof c==='string'&&UUID.test(c));
   if(!cods.length) return;
-  const res=await Promise.all(cods.map(c=>sb.rpc('meu_agendamento',{p_codigo:c}).then(r=>r.data,()=>null)));
-  const hojeS=ymd(hoje);
-  MEUS=res.filter(x=>x&&x.status==='marcado'&&x.dia>=hojeS);
+  const res=await Promise.all(cods.map(c=>sb.rpc('meu_agendamento',{p_codigo:c}).then(r=>r.error?'falhou':r.data,()=>'falhou')));
+  const hojeS=ymd(hoje),novos=MEUS;   // novos: agendados enquanto a consulta rodava
+  SEM_RESPOSTA=cods.filter((c,i)=>res[i]==='falhou');
+  MEUS=res.filter(x=>x&&x!=='falhou'&&x.status==='marcado'&&x.dia>=hojeS);
+  MEUS.push(...novos.filter(n=>!MEUS.some(x=>x.codigo===n.codigo)));
   gravarMeus();
+  meusProntos=true;
   let aviso='';
-  if(doLink&&!MEUS.some(x=>x.codigo===doLink)){const x=res[cods.indexOf(doLink)];aviso=x&&x.status==='cancelado'?'Esse horário já foi desmarcado.':'Esse horário já passou ou não existe mais.'}
+  if(doLink&&!MEUS.some(x=>x.codigo===doLink)){const x=res[cods.indexOf(doLink)];aviso=x==='falhou'?'Não deu para carregar seu horário agora. Confira a internet e abra o site de novo.':x&&x.status==='cancelado'?'Esse horário já foi desmarcado.':'Esse horário já passou ou não existe mais.'}
   renderMeus(aviso);
   if(doLink) $('#agendar').scrollIntoView({block:'start'});
 }
@@ -516,6 +569,7 @@ $('#meus').addEventListener('click',async e=>{
     acoes.innerHTML='<button type="button" class="btn perigo" data-acao="sim">Sim, desmarcar</button><button type="button" class="btn sec" data-acao="nao">Manter</button>';
     acoes.querySelector('[data-acao=sim]').focus();return;
   }
+  if(b.dataset.acao==='ics'){baixarIcs(x);return}
   if(b.dataset.acao==='nao'){renderMeus();return}
   // atualização otimista: some da lista e o horário volta a ficar livre na hora
   x.status='cancelado';
@@ -539,7 +593,7 @@ function renderInfo(){
   const ordem=[1,2,3,4,5,6,0];
   $('#hours').innerHTML = ordem.map(d=>{const h=HORARIO[d],folga=FOLGA.includes(d);return `<tr class="${d===new Date().getDay()?'today':''}"><td>${DIAS[d][0].toUpperCase()+DIAS[d].slice(1)}${folga?'<small>Às vezes atende: peça encaixe</small>':''}</td><td>${folga?'Folga':!h?'Fechado':toHH(h[0])+' – '+toHH(h[1])}</td></tr>`}).join('');
   const hh=horarioDe(new Date()),nowM=new Date().getHours()*60+new Date().getMinutes();
-  $('#openNow').textContent = hh&&nowM>=hh[0]&&nowM<hh[1] ? 'Agora, até '+toHH(hh[1]) : 'Seg a sáb 09h–20h, dom até 13h';
+  $('#openNow').textContent = hh&&nowM>=hh[0]&&nowM<hh[1] ? 'Agora, até '+toHH(hh[1]) : [HORARIO[1]&&`Seg a sáb ${hCurta(HORARIO[1][0])}–${hCurta(HORARIO[1][1])}`,HORARIO[0]&&`dom até ${hCurta(HORARIO[0][1])}`].filter(Boolean).join(', ');
 }
 $('#addr').textContent=ENDERECO;
 $('#mapa').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('Tradição Barbershop, '+ENDERECO);
@@ -562,7 +616,7 @@ function iniciar(){
 }
 renderServicos();renderDias();renderInfo();
 $('#slots').innerHTML='<p class="note">Carregando horários…</p>';
-carregar().catch(err=>{console.error(err);if(sb){sb=null;$('#err').textContent='A agenda online está fora do ar agora; seu pedido vai pelo WhatsApp.'}demo()}).then(()=>{iniciar();if(sb)carregarMeus().catch(console.error)});
+carregar().catch(err=>{console.error(err);if(sb){sb=null;$('#err').textContent='A agenda online está fora do ar agora; seu pedido vai pelo WhatsApp.'}demo()}).then(()=>{iniciar();return sb&&carregarMeus()}).catch(console.error).then(()=>{meusProntos=true;if(meusAberto&&!MEUS.length&&!$('#buscaForm'))renderMeus()});
 }
 </script>
 </body>

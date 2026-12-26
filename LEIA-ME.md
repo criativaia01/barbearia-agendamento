@@ -15,7 +15,7 @@ Enquanto o `config.js` estiver vazio, o site roda em **modo demonstração**: os
    - Região: *South America (São Paulo)*.
    - Guarde a senha do banco.
 2. Vá em **SQL Editor > New query**. Cole todo o arquivo `supabase/schema.sql` e clique em **Run**.
-   - Já tinha o banco de antes? Rode só as migrações que faltam, em ordem: `supabase/migracao-01-limites.sql`, `supabase/migracao-02-cancelar.sql`.
+   - Já tinha o banco de antes? Rode só as migrações que faltam, em ordem: `supabase/migracao-01-limites.sql`, `supabase/migracao-02-cancelar.sql`, `supabase/migracao-03-horario-e-busca.sql`.
 3. Crie o login do Matheus em **Authentication > Users > Add user > Create new user**.
    - Use o e-mail dele e uma senha.
    - Marque *Auto Confirm User*.
@@ -60,7 +60,7 @@ Pelo Supabase, em **Table Editor**:
 
 - **servicos**: nome, preço e tempo reservado (`minutos`). Preço vazio aparece como "a combinar". Para tirar um serviço do site, desmarque `ativo`.
 - **config**:
-  - `horario`: minutos desde meia-noite por dia da semana, sendo 0 o domingo (540 = 9h, 780 = 13h, 1200 = 20h).
+  - `horario`: minutos desde meia-noite por dia da semana, sendo 0 o domingo (540 = 9h, 780 = 13h, 1230 = 20h30). O serviço precisa terminar até o fechamento: fechando 20h30, o último corte começa às 20h.
   - `folga`: dias de folga (3 = quarta).
   - `dias_antecedencia`: até quantos dias à frente o cliente pode agendar.
   - `max_por_telefone`: quantos horários futuros um mesmo número pode ter.
@@ -70,4 +70,5 @@ Pelo Supabase, em **Table Editor**:
 
 - O site público só enxerga quais horários estão ocupados. Nome e telefone dos clientes só aparecem no painel, com o login do Matheus.
 - O banco confere tudo antes de gravar: horário dentro do expediente, folga, bloqueios, preço calculado no servidor e dois clientes no mesmo horário.
+- A busca de horário pelo WhatsApp mostra só dia, hora e serviço, sem nome e sem desmarcar, e tem limite de tentativas por conexão.
 - Cada número pode ter no máximo 3 horários marcados ao mesmo tempo.
