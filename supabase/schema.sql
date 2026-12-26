@@ -1,12 +1,12 @@
 -- Agenda do Matheus — rode uma vez no Supabase: SQL Editor > New query > cole tudo > Run.
--- Horários em minutos desde 00:00 (540 = 09:00, 780 = 13:00, 1200 = 20:00).
+-- Horários em minutos desde 00:00 (540 = 09:00, 780 = 13:00, 1230 = 20:30).
 
 create extension if not exists btree_gist;
 
 -- Configuração geral (uma linha só)
 create table if not exists public.config (
   id int primary key default 1 check (id = 1),
-  horario jsonb not null,                 -- {"0":[540,780], "1":[540,1200], ...}  0 = domingo; dia ausente = fechado
+  horario jsonb not null,                 -- {"0":[540,780], "1":[540,1230], ...}  0 = domingo; dia ausente = fechado
   folga int[] not null default '{3}',     -- dias de folga (3 = quarta); abrem só por dias_extra
   passo int not null default 30 check (passo between 5 and 120),
   dias_antecedencia int not null default 21,
@@ -16,7 +16,7 @@ create table if not exists public.config (
   cancelar_ate_min int not null default 60 check (cancelar_ate_min >= 0)  -- cliente desmarca sozinho até X min antes
 );
 insert into public.config (horario) values
-  ('{"0":[540,780],"1":[540,1200],"2":[540,1200],"3":[540,1200],"4":[540,1200],"5":[540,1200],"6":[540,1200]}')
+  ('{"0":[540,780],"1":[540,1230],"2":[540,1230],"3":[540,1230],"4":[540,1230],"5":[540,1230],"6":[540,1230]}')
 on conflict (id) do nothing;
 
 -- Serviços (preço vazio = a combinar; minutos = tempo reservado na agenda)
@@ -230,6 +230,50 @@ grant execute on function public.agendar(date, int, text[], text, text) to anon,
 grant execute on function public.meu_agendamento(uuid) to anon, authenticated;
 grant execute on function public.cancelar_agendamento(uuid) to anon, authenticated;
 grant execute on function public.agenda_publica(date, date) to anon, authenticated;
+
+-- Registro das buscas, só para limitar abuso (conexão embaralhada; apagado depois de 1 dia).
+create table if not exists public.buscas (
+  id bigint generated always as identity primary key,
+  ip_hash text,
+  criado_em timestamptz not null default now()
+);
+create index if not exists buscas_criado on public.buscas (criado_em);
+alter table public.buscas enable row level security;
+revoke all on public.buscas from anon, authenticated;
+
+-- O cliente trocou de aparelho ou navegador: acha o próprio horário pelo WhatsApp.
+-- Qualquer pessoa pode digitar um número, então devolve só dia, hora e serviço: sem nome, sem valor e sem o código que desmarca.
+create or replace function public.buscar_horarios(p_fone text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  v_ip text := btrim(split_part(coalesce(nullif(current_setting('request.headers', true), '')::json ->> 'x-forwarded-for', ''), ',', 1));
+  v_iph text;
+  v_agora timestamp := now() at time zone 'America/Sao_Paulo';
+begin
+  p_fone := regexp_replace(coalesce(p_fone, ''), '\D', '', 'g');
+  if length(p_fone) in (12, 13) and left(p_fone, 2) = '55' then p_fone := substr(p_fone, 3); end if;
+  if length(p_fone) not in (10, 11) then raise exception 'fone_invalido'; end if;
+
+  v_iph := case when v_ip <> '' then md5('agenda-matheus:' || v_ip) end;
+  delete from public.buscas where criado_em < now() - interval '1 day';
+  if (v_iph is not null and (select count(*) from public.buscas b where b.ip_hash = v_iph and b.criado_em > now() - interval '1 hour') >= 10)
+     or (select count(*) from public.buscas b where b.criado_em > now() - interval '1 hour') >= 120 then
+    raise exception 'muitas_buscas';
+  end if;
+  insert into public.buscas (ip_hash) values (v_iph);
+
+  -- compara DDD + 8 últimos dígitos: acha mesmo se um dos lados está com 55 na frente ou sem o 9
+  return coalesce((
+    select jsonb_agg(jsonb_build_object('dia', a.dia, 'inicio', a.inicio, 'servicos', a.servicos) order by a.dia, a.inicio)
+    from public.agendamentos a
+    cross join lateral (select case when length(a.fone) in (12, 13) and left(a.fone, 2) = '55' then substr(a.fone, 3) else a.fone end as f) n
+    where a.status = 'marcado'
+      and a.dia + make_interval(mins => a.fim) > v_agora
+      and n.f <> '' and left(n.f, 2) || right(n.f, 8) = left(p_fone, 2) || right(p_fone, 8)
+  ), '[]'::jsonb);
+end $$;
+revoke all on function public.buscar_horarios(text) from public;
+grant execute on function public.buscar_horarios(text) to anon, authenticated;
 
 -- Depois de criar o login do Matheus (Authentication > Users > Add user), rode trocando o e-mail:
 -- insert into public.admins (user_id) select id from auth.users where email = 'email-do-matheus@exemplo.com';
